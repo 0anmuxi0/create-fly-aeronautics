@@ -176,6 +176,9 @@ dependencies {
         add('gametestRuntimeOnly', "maven.modrinth:natures-compass:${natures_compass_version}")
         add('gametestRuntimeOnly', "maven.modrinth:explorers-compass:${explorers_compass_version}")
     }
+    if (localClientModsDirectory == null && project.findProperty('scalableLuxClientGameTest') == 'true') {
+        add('gametestRuntimeOnly', "maven.modrinth:scalablelux:${scalablelux_version}")
+    }
     // Exercise the renderer stack used by the distribution in rendered-client coverage.
     if (project.findProperty('vanillaClientGameTest') != 'true') {
         if (localClientModsDirectory == null) {
