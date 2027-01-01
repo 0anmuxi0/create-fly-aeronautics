@@ -14,7 +14,7 @@ import java.util.TreeMap;
 import java.util.function.Function;
 
 /**
- * Porting-Lib has no 26.3 version; local implementation.
+ * Porting-Lib 没有 26.3 版本，本地实现。
  */
 public class VariantBlockStateBuilder implements IGeneratedBlockState {
     private final Map<PartialBlockstate, BlockStateProvider.ConfiguredModelList> models = new LinkedHashMap<>();
@@ -61,8 +61,8 @@ public class VariantBlockStateBuilder implements IGeneratedBlockState {
 
     public static class PartialBlockstate {
         /**
-         * Blockstate JSON requires variant keys to be sorted by property name; a
-         * {@link TreeMap} keeps the write order stable.
+         * 方块状态 JSON 的 variant key 要求按属性名排序，这里直接用
+         * {@link TreeMap} 保证写入顺序稳定。
          */
         private final Map<Property<?>, Comparable<?>> properties =
                 new TreeMap<>(Comparator.comparing(Property::getName));

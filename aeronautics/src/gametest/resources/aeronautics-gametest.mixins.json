@@ -4,7 +4,9 @@
   "package": "dev.eriksonn.aeronautics.gametest.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "GameTestBatchFactoryMixin"
+    "GameTestBatchFactoryMixin",
+    "GameTestHelperAccessor",
+    "PonderPlacementCaptureMixin"
   ],
   "client": [
     "SkullRenderProbe"

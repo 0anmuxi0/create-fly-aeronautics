@@ -9,14 +9,14 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Porting-Lib has no 26.3 version; local stub.
+ * Porting-Lib 没有 26.3 版本，本地桩实现。
  */
 public class ModelBuilder extends ModelFile {
     protected ModelFile parent;
     protected final Map<String, Identifier> textures = new LinkedHashMap<>();
     protected boolean loaded;
     /**
-     * In 26.3 chunk layers are derived from texture transparency; translucent block models must declare
+     * 26.3 中区块渲染层由纹理透明度推导，半透明方块的模型需要写成
      * {@code {"sprite": "...", "force_translucent": true}}。
      */
     protected final Set<String> translucentTextures = new LinkedHashSet<>();

@@ -52,7 +52,7 @@ public class SwivelBearingPlateBlockEntity extends LegacyKineticBlockEntity impl
     }
 
     private void destroyBearing() {
-        if (this.parent != null && this.getLevel().getBlockState(this.parent).is(SimBlocks.SWIVEL_BEARING.get())) {
+        if (this.parent != null && this.getLevel().getBlockState(this.parent).is(SimBlocks.SWIVEL_BEARING)) {
             this.getLevel().destroyBlock(this.parent, false);
         }
     }

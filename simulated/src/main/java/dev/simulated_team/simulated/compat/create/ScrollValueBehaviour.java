@@ -114,21 +114,7 @@ public class ScrollValueBehaviour extends ServerScrollValueBehaviour {
     }
 
     public ValueSettingsBoard createBoard(final Player player, final BlockHitResult hitResult) {
-        // Aligned with Create 1.21.1: the board is a fixed-size 2-row direction/polarity pad
-        // (max 256, milestone every 32) instead of stuffing the full between() range into a
-        // single row - a max of 72000 (redstone inductor delay) previously produced a
-        // ~100000px-wide board that ran far off screen. Large values are reached through
-        // per-row multipliers in each behaviour's setValueSettings.
-        return new ValueSettingsBoard(
-                label,
-                256,
-                32,
-                ImmutableList.of(
-                        Component.literal("\u27f3").withStyle(net.minecraft.ChatFormatting.BOLD),
-                        Component.literal("\u27f2").withStyle(net.minecraft.ChatFormatting.BOLD)
-                ),
-                new ValueSettingsFormatter()
-        );
+        return new ValueSettingsBoard(label, max, 10, ImmutableList.of(Component.literal("Value")), new ValueSettingsFormatter());
     }
 
     @Override

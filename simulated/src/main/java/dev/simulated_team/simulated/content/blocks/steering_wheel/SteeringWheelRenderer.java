@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.client.AllPartialModels;
 import dev.simulated_team.simulated.compat.create.KineticBlockEntityRenderer;
-import dev.simulated_team.simulated.compat.create.SableSubLevelCompat;
 import com.zurrtum.create.client.content.kinetics.waterwheel.WaterWheelRenderer;
 import com.zurrtum.create.client.foundation.model.BakedModelHelper;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
@@ -49,10 +48,7 @@ public class SteeringWheelRenderer extends KineticBlockEntityRenderer<SteeringWh
     @Override
     protected void renderSafe(final SteeringWheelBlockEntity be, final float partialTicks, final PoseStack ms, final SubmitNodeCollector buffer,
                               final int light, final int overlay) {
-        // See SableSubLevelCompat: sub-level BEs must draw their dynamic parts even
-        // though their owner level is the parent world (Flywheel visual is invisible there).
-        if (VisualizationManager.supportsVisualization(be.getLevel()) && !isRenderingInSubLevel()
-                && !SableSubLevelCompat.isInSubLevel(be)) {
+        if (VisualizationManager.supportsVisualization(be.getLevel()) && !isRenderingInSubLevel()) {
             return;
         }
 

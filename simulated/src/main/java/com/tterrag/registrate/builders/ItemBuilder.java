@@ -14,11 +14,11 @@ import com.tterrag.registrate.util.nullness.NonNullFunction;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 import io.github.fabricators_of_create.porting_lib.util.DeferredHolder;
-import net.fabricmc.fabric.api.registry.CompostableRegistry;
-import net.fabricmc.fabric.api.registry.FuelValueEvents;
-import net.minecraft.world.level.block.entity.FuelValues;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.List;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.Compostable;
+import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
@@ -37,17 +37,6 @@ import net.minecraft.world.item.Item;
  *            Parent object type
  */
 public class ItemBuilder<T extends Item, P> extends AbstractBuilder<Item, T, P, ItemBuilder<T, P>> {
-
-    /** 26.2 bridge: furnace fuel entries collected at build time, consumed by RegistrateFuelCompostBridge. */
-    public static final List<PendingFuel> PENDING_FUEL = new CopyOnWriteArrayList<>();
-    /** 26.2 bridge: compost probability entries collected at build time, consumed by RegistrateFuelCompostBridge. */
-    public static final List<PendingCompost> PENDING_COMPOST = new CopyOnWriteArrayList<>();
-
-    public record PendingFuel(NonNullSupplier<? extends Item> item, int tick) {
-    }
-
-    public record PendingCompost(NonNullSupplier<? extends Item> item, float chance) {
-    }
 
     /**
      * Create a new {@link ItemBuilder} and configure data. Used in lieu of adding side-effects to constructor, so that alternate initialization strategies can be done in subclasses.
@@ -252,10 +241,10 @@ public class ItemBuilder<T extends Item, P> extends AbstractBuilder<Item, T, P, 
      * @param tick time in ticks for this item to burn in furnace.
      */
     public ItemBuilder<T, P> burnTime(int tick) {
-        // Fabric's FuelValueEvents still exist in 26.2: collect (item, burn time) at build time and
-        // let RegistrateFuelCompostBridge write it into FuelValues.Builder on FuelValueEvents.BUILD.
-        PENDING_FUEL.add(new PendingFuel(() -> asSupplier().get(), tick));
-        return this;
+        // 26.3 中 Fabric 的 FuelRegistryEvents 已被移除，熔炉燃料改为物品数据组件
+        // minecraft:cooking_fuel（见 AbstractFurnaceBlockEntity）。
+        return properties(props -> props.component(DataComponents.COOKING_FUEL,
+                new CookingFuel(new ResolvableInt.Constant(tick), new ResolvableFloat.Constant(1.0F))));
     }
 
     /**
@@ -263,10 +252,11 @@ public class ItemBuilder<T extends Item, P> extends AbstractBuilder<Item, T, P, 
      * @param chance chance for composter to increase one level when composting this item.
      */
     public ItemBuilder<T, P> compostable(float chance) {
-        // Fabric's CompostableRegistry still exists in 26.2 (probability as a 0..1 float;
-        // semantics differ from the 26.3 item-data-component layer count) - keep the vanilla probability semantics.
-        PENDING_COMPOST.add(new PendingCompost(() -> asSupplier().get(), chance));
-        return this;
+        // 26.3 中 Fabric 的 CompostingChanceRegistry 已被移除，堆肥改为物品数据组件
+        // minecraft:compostable，语义为「一次投入填满的层数」（0..7 层）。
+        final int layers = Math.max(0, Math.min(7, Math.round(chance * 7.0F)));
+        return properties(props -> props.component(DataComponents.COMPOSTABLE,
+                new Compostable(new ResolvableInt.Constant(layers))));
     }
 
     /**

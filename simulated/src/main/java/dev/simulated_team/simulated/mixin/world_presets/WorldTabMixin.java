@@ -18,10 +18,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "net.minecraft.client.gui.screens.worldselection.CreateWorldScreen$WorldTab")
 public class WorldTabMixin {
 
-	// 26.3: two extra live locals (switchGridBuilder / switchGrid) exist at the end of the constructor;
-	// LocalCapture.CAPTURE_FAILHARD would break the whole class transform over a handler signature mismatch.
-	// Only the world-type button is needed, so switch to type-based implicit @Local matching - at TAIL the only
-	// live CycleButton is typeButton, with no dependence on obfuscated local names.
+	// 26.3: 构造器末尾多了两个活局部变量（switchGridBuilder / switchGrid），
+	// LocalCapture.CAPTURE_FAILHARD 会因为处理器签名对不上而炸掉整个类的转换。
+	// 这里只需要世界类型按钮，改成按类型做隐式 @Local 匹配 —— TAIL 处活的
+	// CycleButton 只有 typeButton 这一个，且完全不依赖混淆后的局部变量名。
 	@Inject(method = "<init>", at = @At("TAIL"), remap = false)
 	private void simulated$init(final CreateWorldScreen createWorldScreen, final CallbackInfo ci,
 			@Local final CycleButton<WorldCreationUiState> cycleButton) {

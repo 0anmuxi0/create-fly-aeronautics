@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Defers native laser quads until the world passes have finished.
+ * Defers native laser quads until Fabric's post-cloud world render pass.
  * This lets the complete scene exist before the laser is blended over it.
  */
 public final class LateLaserRenderQueue {
@@ -55,9 +55,8 @@ public final class LateLaserRenderQueue {
             // Keeping them in separate passes removes camera-order color shifts
             // without giving up the original beam's translucent overcast.
             final PoseStack identity = new PoseStack();
-            final List<QueuedLaser> lasers = List.copyOf(QUEUED_LASERS);
             buffer.submitCustomGeometry(identity, SimRenderTypes.lateLaserAttenuation(), (pose, attenuationBuilder) -> {
-                for (final QueuedLaser laser : lasers) {
+                for (final QueuedLaser laser : QUEUED_LASERS) {
                     AbstractLaserRenderer.addQueuedExactLaser(attenuationBuilder, laser.matrix,
                             laser.beamEnd, laser.offset, laser.endU,
                             laser.red, laser.green, laser.blue, laser.alpha, laser.endAlpha);
@@ -65,7 +64,7 @@ public final class LateLaserRenderQueue {
             });
 
             buffer.submitCustomGeometry(identity, SimRenderTypes.lateLaser(), (pose, builder) -> {
-                for (final QueuedLaser laser : lasers) {
+                for (final QueuedLaser laser : QUEUED_LASERS) {
                     AbstractLaserRenderer.addQueuedExactLaser(builder, laser.matrix,
                             laser.beamEnd, laser.offset, laser.endU,
                             laser.red, laser.green, laser.blue, laser.alpha, laser.endAlpha);

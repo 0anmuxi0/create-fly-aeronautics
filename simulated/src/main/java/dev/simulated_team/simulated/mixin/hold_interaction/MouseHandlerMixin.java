@@ -44,9 +44,9 @@ public class MouseHandlerMixin {
         SimulatedCommonClientEvents.onAfterMouseInput(button.button(), button.modifiers(), action);
     }
 
-    // 26.3: onScroll no longer calls Minecraft.getOverlay(); it reads minecraft.gui.overlay() instead.
-    // The injection point still lands after deltaX (slot 10) / deltaY (slot 12) are computed,
-    // so @Local(ordinal = 3/4) (doubles sorted by slot: 3,5,8,10,12) keeps its semantics.
+    // 26.3: onScroll 不再调用 Minecraft.getOverlay()，改为 minecraft.gui.overlay()。
+    // 注入点仍然落在 deltaX(slot 10) / deltaY(slot 12) 算好之后，
+    // 所以 @Local(ordinal = 3/4)（double 局部变量按槽位排序：3,5,8,10,12）语义不变。
     @Inject(method = "onScroll",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;overlay()Lnet/minecraft/client/gui/screens/Overlay;", ordinal = 0),
             cancellable = true)

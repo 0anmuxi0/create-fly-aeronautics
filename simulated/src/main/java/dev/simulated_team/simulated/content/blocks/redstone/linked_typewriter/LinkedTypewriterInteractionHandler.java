@@ -228,8 +228,7 @@ public class LinkedTypewriterInteractionHandler {
 
             linkedControllerItems = emptyData;
         } else {
-            // 26.2: ItemContainerContents has no itemCopies(); use allItemsCopyStream() instead (includes empty-slot copies)
-            linkedControllerItems = new ObjectArrayList<>(linkedControllerData.allItemsCopyStream().toList());
+            linkedControllerItems = new ObjectArrayList<>(linkedControllerData.itemCopies().toList());
 
             while (linkedControllerItems.size() < 12) {
                 linkedControllerItems.add(ItemStack.EMPTY);

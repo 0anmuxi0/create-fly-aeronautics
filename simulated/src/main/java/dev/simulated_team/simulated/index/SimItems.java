@@ -40,7 +40,6 @@ public class SimItems {
 
     public static final ItemEntry<SpringItem> SPRING =
             REGISTRATE.item("spring", SpringItem::new)
-                    .properties(p -> p.component(SimDataComponents.BOUNCINESS, 1f))
                     .recipe((ctx, prov) ->
                             prov.shaped(RecipeCategory.MISC, ctx.get(), 2)
                                     .pattern("S")

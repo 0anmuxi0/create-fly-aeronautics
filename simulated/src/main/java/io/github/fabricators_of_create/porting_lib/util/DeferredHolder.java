@@ -18,10 +18,10 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
- * Since 26.3 {@link Holder} is declared sealed, allowing only {@code Holder$Direct} and
- * {@code Holder$Reference} as implementations. Instead of implementing Holder again, this class extends
- * {@link Holder.Reference} (stand-alone, unbound): the key is fixed at construction and the value is resolved from
- * {@link BuiltInRegistries} on first {@link #value()} access.
+ * 26.3 起 {@link Holder} 被声明为 sealed，只允许 {@code Holder$Direct} 与
+ * {@code Holder$Reference} 两个实现，因此这里不再自己实现 Holder，而是直接继承
+ * {@link Holder.Reference}（stand-alone、未绑定）：键在构造时确定，值在首次
+ * {@link #value()} 时从 {@link BuiltInRegistries} 解析。
  */
 public class DeferredHolder<R, T extends R> extends Holder.Reference<R> implements Supplier<T> {
     public static <R, T extends R> DeferredHolder<R, T> create(
@@ -54,8 +54,8 @@ public class DeferredHolder<R, T extends R> extends Holder.Reference<R> implemen
         if (registry != null) {
             return registry;
         }
-        // While the registry is not yet built (custom registries), this holder does not take part in serialization,
-        // so a serializable empty HolderOwner is used as a placeholder.
+        // 注册表尚未建立（自定义注册表）时，这个 holder 不参与序列化，
+        // 因此用一个允许序列化的空 HolderOwner 占位。
         return new HolderOwner<R>() {};
     }
 

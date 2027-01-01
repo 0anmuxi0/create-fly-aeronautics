@@ -1,7 +1,6 @@
 package dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter;
 
 import com.zurrtum.create.AllSoundEvents;
-import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.compat.create.ClipboardCloneable;
 import dev.simulated_team.simulated.compat.create.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
@@ -18,7 +17,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
@@ -29,7 +27,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
@@ -245,40 +242,12 @@ public class LinkedTypewriterBlockEntity extends SmartBlockEntity implements Men
         }
     }
 
-    /**
-     * 26.2 兼容读取：物品放置时原版把 {@code BLOCK_ENTITY_DATA} 直接合并进方块实体 NBT 的顶层
-     * （{@code BlockItem#updateCustomBlockEntityTag} → {@code TypedEntityData#loadInto}），而本方块实体的
-     * 自定义数据经兼容层（{@code dev.simulated_team.simulated.compat.create.SmartBlockEntity}）写在
-     * {@code simulated_legacy_data} 子标签里。顶层 {@code Keys} 在放置时会没有任何人读，绑定看起来就丢了。
-     * 这里额外兜底读一次顶层 {@code Keys}，旧格式的物品数据也能恢复。
-     */
-    @Override
-    protected void read(final ValueInput input, final boolean clientPacket) {
-        super.read(input, clientPacket);
-
-        final ListTag topLevelKeys = new ListTag();
-        // stream() 会丢弃解码失败的条目，避免坏数据把整次读取打断。
-        input.listOrEmpty("Keys", CompoundTag.CODEC).stream().forEach(topLevelKeys::add);
-        if (topLevelKeys.isEmpty()) {
-            return;
-        }
-
-        final LinkedTypewriterEntries fromItem = LinkedTypewriterEntries.readKeys(input.lookup(), topLevelKeys, this.getBlockPos());
-        if (fromItem.getSize() > 0) {
-            for (final LinkedTypewriterEntries.KeyboardEntry keyboardEntry : fromItem.getEntries()) {
-                this.entryMap.setKey(keyboardEntry.glfwKeyCode, keyboardEntry);
-            }
-            Simulated.LOGGER.info("[typewriter-bind] 放置时从顶层 Keys 恢复 {} 条绑定（{}）", fromItem.getSize(), this.getBlockPos());
-        }
-    }
-
     @Override
     protected void read(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
         super.read(tag, registries, clientPacket);
 
         this.typedEntry = tag.getStringOr("typedEntry", "");
         this.entryMap = LinkedTypewriterEntries.readKeys(registries, tag.getListOrEmpty("Keys"), this.getBlockPos());
-        Simulated.LOGGER.info("[typewriter-bind] read keys={} clientPacket={} pos={}", this.entryMap.getSize(), clientPacket, this.getBlockPos());
         if (tag.contains("CurrentUser")) {
             // write() stores the UUID, but both branches used to discard it here, so after a
             // reload every typewriter read back as "not in use": the occupancy check passed for

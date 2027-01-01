@@ -86,7 +86,7 @@ public class SimpleSubLevelGroupRenderer {
 
         final PoseStack poseStack = new PoseStack();
         poseStack.mulPose(TRANSFORM.set(modelView));
-        poseStack.mulPose(CAMERA.rotation());
+        poseStack.rotate(CAMERA.rotation());
 
         // The feature dispatcher snapshots these while preparing the frame, so both
         // must be in place before the pass draws (not merely before it submits).

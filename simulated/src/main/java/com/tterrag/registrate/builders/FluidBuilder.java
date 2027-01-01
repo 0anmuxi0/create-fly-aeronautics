@@ -198,8 +198,8 @@ public class FluidBuilder<T extends SimpleFlowableFluid, P> extends AbstractBuil
     }
 
     protected void registerRenderType(T entry) {
-        // Fabric removed BlockRenderLayerMap in 26.3: a fluid's chunk layer is decided by the
-        // Material.forceTranslucent / texture alpha inside FluidModel.Unbaked; see registerDefaultRenderer.
+        // 26.3 起 Fabric 移除了 BlockRenderLayerMap：流体的区块渲染层由 FluidModel.Unbaked 里
+        // Material 的 force_translucent / 纹理 alpha 决定，见 registerDefaultRenderer。
         EnvExecutor.runWhenOn(EnvType.CLIENT, () -> () -> {
             this.chunkSectionLayer = SimRenderLayers.toChunkSectionLayer(this.layer.get().get());
         });
@@ -281,9 +281,9 @@ public class FluidBuilder<T extends SimpleFlowableFluid, P> extends AbstractBuil
                 // if you want to do this, override getLuminance in FluidVariantAttributeHandler
                 //.properties(p -> p.lightLevel(blockState -> fluidType.get().getLightLevel()))
             .blockstate((ctx, prov) -> {
-                // In 26.3 ModelBuilder#texture returns <T extends ModelBuilder>, so inlining it would
-                // simultaneously match simpleBlock's ModelFile and Function overloads;
-                // narrow to the concrete type first, then let overload resolution pick.
+                // 26.3：ModelBuilder#texture 的返回类型是 <T extends ModelBuilder>，
+                // 直接内联会同时匹配 simpleBlock 的 ModelFile / Function 重载，
+                // 先落到具体类型再做重载解析。
                 final ModelBuilder particle = prov.models().getBuilder(sourceName).texture("particle", stillTexture);
                 prov.simpleBlock(ctx.getEntry(), particle);
             });
@@ -412,7 +412,7 @@ public class FluidBuilder<T extends SimpleFlowableFluid, P> extends AbstractBuil
 
     @Environment(EnvType.CLIENT)
     protected void registerDefaultRenderer(T flowing) {
-        // The fluid's ChunkSectionLayer is decided by FluidModel.Unbaked's Material.forceTranslucent
+        // 流体的 ChunkSectionLayer 由 FluidModel.Unbaked 的 Material.forceTranslucent 决定
         final boolean translucent = this.layer != null
                 && SimRenderLayers.toChunkSectionLayer(this.layer.get().get()) == ChunkSectionLayer.TRANSLUCENT;
         new SimpleFluidRenderHandler(stillTexture, flowingTexture, flowingTexture, -1, translucent)

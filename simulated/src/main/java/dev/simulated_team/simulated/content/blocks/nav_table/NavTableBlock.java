@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.content.blocks.nav_table;
 
+import net.minecraft.util.Prediction;
 
 import com.zurrtum.create.api.schematic.requirement.SpecialBlockItemRequirement;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
@@ -39,14 +40,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class NavTableBlock extends DirectionalBlock implements IBE<NavTableBlockEntity>, IWrenchable, CommonRedstoneBlock, SpecialBlockItemRequirement {
-
-    // 26.2 backport: the Block base class requires an explicit codec() (auto-handled by the registration framework from 26.3 on).
-    public static final com.mojang.serialization.MapCodec<NavTableBlock> CODEC = net.minecraft.world.level.block.state.BlockBehaviour.simpleCodec(NavTableBlock::new);
-
-    @Override
-    protected com.mojang.serialization.MapCodec<? extends DirectionalBlock> codec() {
-        return CODEC;
-    }
 
     public NavTableBlock(final Properties pProperties) {
         super(pProperties);
@@ -111,7 +104,7 @@ public class NavTableBlock extends DirectionalBlock implements IBE<NavTableBlock
                     heldItem.shrink(1);
                 }
                 if (!extract.isEmpty()) {
-                    player.getInventory().placeItemBackInInventory(extract.copy(), true);
+                    player.getInventory().placeItemBackInInventory(extract.copy(), Prediction.SERVER_ONLY);
                 }
 
                 final ItemStack newSlotItem = slot.getStack();

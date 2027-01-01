@@ -152,9 +152,9 @@ public class RegistrateItemModelProvider extends ItemModelProvider implements Re
     }
 
     /**
-     * Written into {@code model.type} of {@code assets/<ns>/items/<name>.json}.
-     * The key is {@code <modid>:<name>}, matching {@link #run}'s lookup by the itemId stripped of its
-     * {@code item/ prefix; the value is the registered custom item-model type id.
+     * 写入 {@code assets/<ns>/items/<name>.json} 的 {@code model.type}。
+     * key 是 {@code <modid>:<name>}，和 {@link #run} 里用去掉 {@code item/ 前缀的
+     * itemId 查表保持一致；value 是注册过的自定义 item model 类型 id。
      */
     public void customItemModel(String itemName, Identifier modelType) {
         customItemModels.put(modLoc(itemName), modelType);

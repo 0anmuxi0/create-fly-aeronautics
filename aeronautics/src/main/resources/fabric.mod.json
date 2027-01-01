@@ -4,15 +4,13 @@
   "version": "${version}",
   "name": "${mod_name}",
   "description": "${description}",
-  "icon": "aeronautics.png",
   "authors": ["${mod_author}"],
   "license": "${license}",
   "environment": "*",
   "entrypoints": {
     "main": ["dev.eriksonn.aeronautics.fabric.AeronauticsFabric"],
     "client": ["dev.eriksonn.aeronautics.fabric.AeronauticsFabricClient"],
-    "fabric-datagen": ["dev.eriksonn.aeronautics.fabric.data.AeronauticsDataGenerator"],
-    "jei_mod_plugin": ["dev.eriksonn.aeronautics.compat.jei.AeronauticsJEI"]
+    "fabric-datagen": ["dev.eriksonn.aeronautics.fabric.data.AeronauticsDataGenerator"]
   },
   "mixins": ["aeronautics.mixins.json", "aeronautics-fabric.mixins.json"],
   "depends": {

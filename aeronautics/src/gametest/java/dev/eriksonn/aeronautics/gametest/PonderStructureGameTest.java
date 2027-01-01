@@ -1,6 +1,8 @@
 package dev.eriksonn.aeronautics.gametest;
 
+import dev.eriksonn.aeronautics.gametest.mixin.GameTestHelperAccessor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -55,11 +57,32 @@ public abstract class PonderStructureGameTest {
             final String namespace,
             final String ponderPath
     ) {
+        final Identifier templateId = Identifier.fromNamespaceAndPath(namespace, "ponder/" + ponderPath);
+        final var testInfo = ((GameTestHelperAccessor) helper).aeronautics$getTestInfo();
+        final String migrationOutput = System.getProperty(MIGRATION_OUTPUT_PROPERTY, "");
         try {
-            final Identifier templateId = Identifier.fromNamespaceAndPath(
-                    namespace,
-                    "ponder/" + ponderPath
-            );
+            final Map<Identifier, Integer> expectedEntities = ((PlacementCapture) testInfo)
+                    .aeronautics$getPonderPlacementEntities(helper, templateId);
+            if (migrationOutput.isBlank()) {
+                // Newly placed entities are not visible to the level query until their chunks are ready.
+                assertEntities(helper, templateId, expectedEntities);
+            } else {
+                writeMigratedFixture(helper, loadTemplate(helper, templateId), namespace, ponderPath, migrationOutput);
+            }
+            helper.succeed();
+        } finally {
+            if (!migrationOutput.isBlank()) {
+                retireBlockEntities(helper);
+            }
+            helper.killAllEntities();
+        }
+    }
+
+    public static Map<Identifier, Integer> capturePlacement(final GameTestHelper helper, final Identifier templateId) {
+        final boolean migrating = !System.getProperty(MIGRATION_OUTPUT_PROPERTY, "").isBlank();
+        try {
+            final String namespace = templateId.getNamespace();
+            final String ponderPath = templateId.getPath().substring("ponder/".length());
 
             final Map<Identifier, Integer> expectedEntities = validateRawFixture(
                     helper,
@@ -68,16 +91,9 @@ public abstract class PonderStructureGameTest {
                     templateId
             );
 
-            final StructureTemplate template = helper.getLevel()
-                    .getStructureManager()
-                    .get(templateId)
-                    .orElseThrow(() -> helper.assertionException("Missing Ponder fixture %s", templateId));
-
-            final String migrationOutput = System.getProperty(MIGRATION_OUTPUT_PROPERTY, "");
-            if (!migrationOutput.isBlank()) {
-                writeMigratedFixture(helper, template, namespace, ponderPath, migrationOutput);
-                helper.succeed();
-                return;
+            final StructureTemplate template = loadTemplate(helper, templateId);
+            if (migrating) {
+                return expectedEntities;
             }
 
             final StructurePlaceSettings placement = new StructurePlaceSettings();
@@ -120,21 +136,31 @@ public abstract class PonderStructureGameTest {
                 assertBlockEntityData(helper, templateId, expected, expectedPlacedState);
             }
 
-            assertEntities(helper, templateId, expectedEntities);
-
-            helper.succeed();
+            return expectedEntities;
         } finally {
-            // Legacy Ponder payloads can be malformed enough to crash on their first server tick.
-            // They have already been fully loaded and compared at this point, so retire their
-            // block entities before the GameTest framework advances the shared test world.
-            helper.forEveryBlockInStructure(relativePos -> {
-                final BlockEntity blockEntity = helper.getLevel().getBlockEntity(helper.absolutePos(relativePos));
-                if (blockEntity != null) {
-                    blockEntity.setRemoved();
-                }
-            });
-            helper.killAllEntities();
+            if (!migrating) {
+                retireBlockEntities(helper);
+            }
         }
+    }
+
+    private static StructureTemplate loadTemplate(final GameTestHelper helper, final Identifier templateId) {
+        return helper.getLevel().getStructureTemplateManager().get(templateId)
+                .orElseThrow(() -> helper.assertionException("Missing Ponder fixture %s", templateId));
+    }
+
+    private static void retireBlockEntities(final GameTestHelper helper) {
+        // Legacy Ponder payloads can be malformed enough to crash on their first server tick.
+        helper.forEveryBlockInStructure(relativePos -> {
+            final BlockEntity blockEntity = helper.getLevel().getBlockEntity(helper.absolutePos(relativePos));
+            if (blockEntity != null) {
+                blockEntity.setRemoved();
+            }
+        });
+    }
+
+    public interface PlacementCapture {
+        Map<Identifier, Integer> aeronautics$getPonderPlacementEntities(GameTestHelper helper, Identifier templateId);
     }
 
     private static void writeMigratedFixture(
@@ -485,18 +511,18 @@ public abstract class PonderStructureGameTest {
             final ListTag serializedPlacedStates = serialized.getListOrEmpty("PlacedStates");
             final List<BlockState> placedStates = new java.util.ArrayList<>();
             for (int stateIndex = 0; stateIndex < serializedPlacedStates.size(); stateIndex++) {
-                placedStates.add(NbtUtils.readBlockState(
+                placedStates.add(readOverrideState(
                         blockRegistry,
                         serializedPlacedStates.getCompoundOrEmpty(stateIndex)
                 ));
             }
             // Keeps older generated snapshots readable during a migration run.
             serialized.getCompound("Placed").ifPresent(placed ->
-                    placedStates.add(NbtUtils.readBlockState(blockRegistry, placed))
+                    placedStates.add(readOverrideState(blockRegistry, placed))
             );
 
             final RuntimeStateOverride override = new RuntimeStateOverride(
-                    NbtUtils.readBlockState(blockRegistry, serialized.getCompoundOrEmpty("Reference")),
+                    readOverrideState(blockRegistry, serialized.getCompoundOrEmpty("Reference")),
                     List.copyOf(placedStates)
             );
             if (overrides.put(pos, override) != null) {
@@ -509,6 +535,17 @@ public abstract class PonderStructureGameTest {
         }
 
         return overrides;
+    }
+
+    private static BlockState readOverrideState(final HolderGetter<Block> registry, final CompoundTag state) {
+        // The reviewed SNBT snapshots predate the 26.3 block state key rename.
+        if (state.contains("id")) {
+            return NbtUtils.readBlockState(registry, state);
+        }
+        final CompoundTag converted = new CompoundTag();
+        converted.putString("id", state.getString(NbtUtils.LEGACY_BLOCK_STATE_ID_TAG).orElseThrow());
+        state.getCompound(NbtUtils.LEGACY_BLOCKSTATE_PROPERTY_TAG).ifPresent(props -> converted.put("properties", props));
+        return NbtUtils.readBlockState(registry, converted);
     }
 
     private static CompoundTag loadRuntimeOverrideData() {

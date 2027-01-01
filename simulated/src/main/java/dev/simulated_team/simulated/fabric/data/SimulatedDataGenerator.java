@@ -16,11 +16,11 @@ import java.util.Set;
 public final class SimulatedDataGenerator implements DataGeneratorEntrypoint {
     @Override
     public void onInitializeDataGenerator(FabricDataGenerator generator) {
-        // 26.3 moved default item data components out of the Item constructor into DataComponentInitializers;
-        // they are applied to all holders only when ReloadableServerResources loads, via PendingComponents#apply.
-        // Fabric datagen runs before that, when mod item holders have no bound components yet and any
-        // new ItemStack(modItem) throws
-        // "Components not bound yet" - so bind them manually once here.
+        // 26.3 把元素的默认数据组件从 Item 构造期挪到了 DataComponentInitializers，
+        // 只有 ReloadableServerResources 加载时才会对全部 holder 执行
+        // PendingComponents#apply。Fabric 的 datagen 在那之前运行，此时模组物品的
+        // holder 还没有绑定组件，任何 new ItemStack(模组物品) 都会抛
+        // "Components not bound yet"——所以先手动绑定一次。
         BuiltInRegistries.DATA_COMPONENT_INITIALIZERS
                 .build(generator.getRegistries().join())
                 .forEach(DataComponentInitializers.PendingComponents::apply);

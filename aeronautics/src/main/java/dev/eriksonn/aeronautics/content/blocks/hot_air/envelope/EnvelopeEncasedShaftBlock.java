@@ -1,5 +1,6 @@
 package dev.eriksonn.aeronautics.content.blocks.hot_air.envelope;
 
+import net.minecraft.util.Prediction;
 
 
 import com.zurrtum.create.api.schematic.requirement.SpecialBlockItemRequirement;
@@ -68,7 +69,7 @@ public class EnvelopeEncasedShaftBlock extends EncasedShaftBlock implements Enve
         if (world instanceof ServerLevel) {
             final Player player = context.getPlayer();
             if (player != null && !player.hasInfiniteMaterials())
-                player.getInventory().placeItemBackInInventory(AeroBlocks.WHITE_ENVELOPE_BLOCK.asStack(), true);
+                player.getInventory().placeItemBackInInventory(AeroBlocks.WHITE_ENVELOPE_BLOCK.asStack(), Prediction.SERVER_ONLY);
         }
         return InteractionResult.SUCCESS;
     }
@@ -97,9 +98,9 @@ public class EnvelopeEncasedShaftBlock extends EncasedShaftBlock implements Enve
         }
     }
 
-    // 26.3 no longer has Block#updateEntityMovementAfterFallOn: entity bouncing is driven
-    // by BlockBehaviour.Properties#bounceRestitution (set in the constructor).
-    // The old bounceUp ratios 0.5/0.25 were the "extra multiplier for non-LivingEntity".
+    // 26.3 已经没有 Block#updateEntityMovementAfterFallOn：实体反弹改由
+    // BlockBehaviour.Properties#bounceRestitution 驱动（在构造函数里设置），
+    // 原来 bounceUp 用的 0.5/0.25 就是「非 LivingEntity 再乘一个系数」的比例。
 
     @Override
     public ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData) {

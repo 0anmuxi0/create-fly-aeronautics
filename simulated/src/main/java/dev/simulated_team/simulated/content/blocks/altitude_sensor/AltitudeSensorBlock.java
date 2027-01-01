@@ -37,14 +37,6 @@ import java.util.Locale;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
 
 public class AltitudeSensorBlock extends FaceAttachedHorizontalDirectionalBlock implements IBE<AltitudeSensorBlockEntity>, IWrenchable, CommonRedstoneBlock {
-
-    // 26.2 backport: the Block base class requires an explicit codec() (auto-handled by the registration framework from 26.3 on).
-    public static final com.mojang.serialization.MapCodec<AltitudeSensorBlock> CODEC = net.minecraft.world.level.block.state.BlockBehaviour.simpleCodec(AltitudeSensorBlock::new);
-
-    @Override
-    protected com.mojang.serialization.MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
     public static final EnumProperty<FaceType> DIAL = EnumProperty.create("dial", FaceType.class);
 
     public AltitudeSensorBlock(final Properties pProperties) {

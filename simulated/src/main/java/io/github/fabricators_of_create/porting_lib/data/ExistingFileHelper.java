@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Porting-Lib has no 26.3 version; local stub (compile-only, no resource validation).
+ * Porting-Lib 没有 26.3 版本，本地桩实现（仅供编译，不做资源校验）。
  */
 public class ExistingFileHelper {
     public static final String EXISTING_RESOURCES = "existing";

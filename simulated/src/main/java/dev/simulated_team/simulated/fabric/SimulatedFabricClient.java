@@ -4,6 +4,8 @@ import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.SimulatedClient;
 import dev.simulated_team.simulated.client.RenderStallWatchdog;
 import dev.simulated_team.simulated.compat.flashback.FlashbackCompat;
+import dev.simulated_team.simulated.content.blocks.lasers.IrisLaserRenderQueue;
+import dev.simulated_team.simulated.content.blocks.lasers.LateLaserRenderQueue;
 import dev.simulated_team.simulated.content.physics_staff.PhysicsStaffRenderHandler;
 import dev.simulated_team.simulated.events.SimulatedCommonClientEvents;
 import dev.simulated_team.simulated.fabric.service.FabricSimpleResourceManagerRegistryService;
@@ -12,8 +14,8 @@ import dev.simulated_team.simulated.index.SimSpriteShifts;
 import foundry.veil.api.client.render.VeilRenderSystem;
 import foundry.veil.api.client.render.post.PostPipelineSpec;
 import foundry.veil.api.network.VeilPacketManager;
-import com.mojang.blaze3d.platform.BlendFactor;
-import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.BlendFactor;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
@@ -68,12 +70,19 @@ public final class SimulatedFabricClient implements ClientModInitializer {
 
         ClientTickEvents.START_CLIENT_TICK.register(SimulatedCommonClientEvents::preClientTick);
         ClientTickEvents.END_CLIENT_TICK.register(SimulatedCommonClientEvents::postClientTick);
-        // Heartbeat: advanced once per tick on the render thread. If it stalls beyond a
-        // threshold, the watchdog dumps the thread stacks to disk - a "frozen with an empty
-        // log" situation is no longer undiagnosable.
+        // 心跳：渲染线程每 tick 推进一次。一旦停滞超过阈值，看门狗会把线程栈落盘 ——
+        // "卡死但日志里什么都没有"的情况就不再无从下手。
         ClientTickEvents.END_CLIENT_TICK.register(client -> RenderStallWatchdog.onClientTick());
-        LevelRenderEvents.COLLECT_SUBMITS.register(context -> PhysicsStaffRenderHandler.renderSelectionBox(
-                context.submitNodeCollector(), context.poseStack(), Minecraft.getInstance().gameRenderer.mainCamera()));
+        LevelRenderEvents.START_MAIN.register(context -> {
+            LateLaserRenderQueue.beginWorldFrame();
+            IrisLaserRenderQueue.beginWorldFrame();
+        });
+        LevelRenderEvents.END_MAIN.register(context -> {
+            LateLaserRenderQueue.finishWorldFrameCollection();
+            IrisLaserRenderQueue.finishWorldFrameCollection();
+            PhysicsStaffRenderHandler.renderSelectionBox(
+                    context.submitNodeCollector(), context.poseStack(), Minecraft.getInstance().gameRenderer.mainCamera());
+        });
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Simulated.path("interaction_overlay"),
                 (graphics, tickCounter) -> SimulatedCommonClientEvents.renderOverlays(
                         graphics, tickCounter.getGameTimeDeltaPartialTick(false)));
@@ -114,8 +123,7 @@ public final class SimulatedFabricClient implements ClientModInitializer {
                             Simulated.path("client_resources/" + listenerIndex++), listener));
         }
 
-        // Must be started last: the current thread is the render thread, which the watchdog
-        // samples stacks from.
+        // 必须最后调用：当前线程就是渲染线程，看门狗要拿它做栈采样。
         RenderStallWatchdog.start();
     }
 }

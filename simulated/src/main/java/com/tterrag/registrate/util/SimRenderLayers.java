@@ -9,21 +9,21 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * In 26.3 Fabric removed {@code BlockRenderLayerMap}: chunk layers are no longer decided by runtime registration but
- * derived at bake time from the block model's texture transparency (see {@code FaceBakery#computeMaterialTransparency}):
+ * 26.3 中 Fabric 移除了 {@code BlockRenderLayerMap}，因为区块渲染层不再由运行时注册决定，
+ * 而是由方块模型的纹理透明度在烘焙时推导出来（见 {@code FaceBakery#computeMaterialTransparency}）：
  *
  * <ul>
- * <li>Fully opaque textures map to {@link com.mojang.blaze3d.platform.Transparency#NONE} / {@link ChunkSectionLayer#SOLID}</li>
- * <li>Alpha textures map to {@link com.mojang.blaze3d.platform.Transparency#TRANSPARENT} / {@link ChunkSectionLayer#CUTOUT}</li>
- * <li>Models declaring {@code force_translucent} map to {@link com.mojang.blaze3d.platform.Transparency#TRANSLUCENT} /
+ * <li>纹理完全不透明 → {@link com.mojang.blaze3d.platform.Transparency#NONE} → {@link ChunkSectionLayer#SOLID}</li>
+ * <li>纹理带 alpha → {@link com.mojang.blaze3d.platform.Transparency#TRANSPARENT} → {@link ChunkSectionLayer#CUTOUT}</li>
+ * <li>模型纹理声明 {@code force_translucent} → {@link com.mojang.blaze3d.platform.Transparency#TRANSLUCENT} →
  * {@link ChunkSectionLayer#TRANSLUCENT}</li>
  * </ul>
  *
- * Therefore the layer requested by {@code BlockBuilder#addLayer} / {@code FluidBuilder#renderType} must now be persisted
- * onto the model JSON during <b>datagen</b>; this class carries the block-to-layer mapping from build time to
+ * 因此 {@code BlockBuilder#addLayer} / {@code FluidBuilder#renderType} 请求的渲染层现在需要在
+ * <b>数据生成</b>阶段落到模型 JSON 上，本类负责把「方块 → 渲染层」这条信息从构建期传递给
  * {@link com.tterrag.registrate.providers.RegistrateBlockstateProvider}。
  *
- * <p>Note: only {@link NonNullSupplier}s are stored here, so no {@code net.minecraft.client.*} classes load on the server.
+ * <p>注意：这里只保存 {@link NonNullSupplier}，在服务端调用时不会加载任何 {@code net.minecraft.client.*} 类。
  */
 public final class SimRenderLayers {
 
@@ -42,8 +42,8 @@ public final class SimRenderLayers {
     }
 
     /**
-     * Translates the build-time layer descriptor ({@code RenderTypes.*MovingBlock()} or {@link ChunkSectionLayer})
-     * into the 26.3 {@link ChunkSectionLayer}. Client/datagen environments only.
+     * 把构建期传入的「渲染层描述符」（{@code RenderTypes.*MovingBlock()} 或 {@link ChunkSectionLayer}）
+     * 翻译成 26.3 的 {@link ChunkSectionLayer}。仅可在客户端 / 数据生成环境调用。
      */
     public static ChunkSectionLayer toChunkSectionLayer(final Object layer) {
         if (layer instanceof ChunkSectionLayer chunkLayer) {
@@ -62,7 +62,7 @@ public final class SimRenderLayers {
     }
 
     /**
-     * @return whether the block needs {@code force_translucent} declared in its model JSON
+     * @return 该方块是否需要在模型 JSON 中声明 {@code force_translucent}
      */
     public static boolean requiresForceTranslucent(final Block block) {
         final NonNullSupplier<Supplier<?>> layer = get(block);
@@ -72,7 +72,7 @@ public final class SimRenderLayers {
         try {
             return toChunkSectionLayer(layer.get().get()) == ChunkSectionLayer.TRANSLUCENT;
         } catch (final Throwable e) {
-            // Silently degrade outside client environments (no net.minecraft.client.* classes)
+            // 非客户端环境（无 net.minecraft.client.* 类）时静默降级
             return false;
         }
     }

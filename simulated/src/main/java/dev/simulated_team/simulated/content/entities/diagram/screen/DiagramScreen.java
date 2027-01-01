@@ -759,7 +759,7 @@ public class DiagramScreen extends AbstractSimiScreen {
         pose.pushMatrix();
         pose.translate(0, height);
         pose.scale(1, -1);
-        graphics.fill(RenderPipelines.GUI_TEXTURED, TextureSetup.singleTexture(fbo.getColorTextureAttachment(0).getTextureView(), com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(com.mojang.blaze3d.textures.FilterMode.NEAREST)), 0, 0, width, height);
+        graphics.fill(RenderPipelines.GUI_TEXTURED, TextureSetup.singleTexture(fbo.getColorTextureAttachment(0).getTextureView(), com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode.NEAREST)), 0, 0, width, height);
         pose.popMatrix();
     }
 

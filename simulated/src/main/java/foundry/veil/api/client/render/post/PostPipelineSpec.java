@@ -1,7 +1,7 @@
 package foundry.veil.api.client.render.post;
 
 import net.minecraft.resources.Identifier;
-import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
 
 import java.util.List;
 import java.util.Map;

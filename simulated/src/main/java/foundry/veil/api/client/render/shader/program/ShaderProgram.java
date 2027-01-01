@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
  * A parsed view over a vertex+fragment shader pair.
  *
  * <p>26.3 no longer exposes {@code ShaderInstance} with its {@code getUniform(String)}
- * lookup against a live GL program, and blaze3d does not hand back reflected
+ * lookup against a live GL program, and renderpearl does not hand back reflected
  * uniform metadata either. Instead of stubbing that API out, this class reads the
  * GLSL sources and derives the std140 layout itself, which is exactly the contract
  * the render pass needs: block name, byte offset and component count per uniform.
@@ -131,7 +131,7 @@ public final class ShaderProgram {
     /**
      * Stages every uniform into freshly allocated std140 blocks, keyed by block name.
      * The caller uploads each buffer with
-     * {@link com.mojang.blaze3d.systems.CommandEncoder#writeToBuffer}.
+     * {@link com.mojang.renderpearl.api.commands.CommandEncoder#writeToBuffer}.
      */
     public Map<String, ByteBuffer> packUniformBlocks() {
         final Map<String, ByteBuffer> packed = new HashMap<>();

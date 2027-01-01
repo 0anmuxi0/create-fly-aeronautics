@@ -4,7 +4,6 @@ import dev.ryanhcode.sable.util.SableDistUtil;
 import dev.simulated_team.simulated.SimulatedClient;
 import dev.simulated_team.simulated.client.BlockPropertiesTooltip;
 import dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter.LinkedTypewriterInteractionHandler;
-import dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter.LinkedTypewriterItemBindHandler;
 import dev.simulated_team.simulated.content.blocks.rope.strand.client.ZiplineClientManager;
 import dev.simulated_team.simulated.content.blocks.throttle_lever.ThrottleLeverClientGripHandler;
 import dev.simulated_team.simulated.content.end_sea.EndSeaRenderer;
@@ -130,9 +129,6 @@ public class SimulatedCommonClientEvents {
 
         HoldTipManager.renderOverlay(graphics);
         HoldInteractionManager.renderOverlay(graphics, width, height);
-        // 26.2 has no LayeredDraw, so the typewriter item bind-mode legend is drawn here instead of
-        // through the Layer that 1.21.1 registered.
-        LinkedTypewriterItemBindHandler.renderOverlay(graphics);
     }
 
     /**

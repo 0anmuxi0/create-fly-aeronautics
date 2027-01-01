@@ -12,8 +12,8 @@ public final class FabricSimRecipeTypes {
     private static final PortableEngineDyeingRecipe RECIPE = new PortableEngineDyeingRecipe();
 
     /**
-     * 26.3 removed {@code CustomRecipe.Serializer}: field-less custom recipes wrap a singleton with
-     * {@code MapCodec#unit} / {@code StreamCodec#unit}.
+     * 26.3 移除了 {@code CustomRecipe.Serializer}：无字段的自定义配方直接用
+     * {@code MapCodec#unit} / {@code StreamCodec#unit} 包住一个单例。
      */
     public static final RecipeSerializer<PortableEngineDyeingRecipe> PORTABLE_ENGINE_DYEING =
             new RecipeSerializer<>(MapCodec.unit(RECIPE), StreamCodec.unit(RECIPE));

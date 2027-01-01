@@ -5,12 +5,12 @@ import com.google.gson.JsonPrimitive;
 import net.minecraft.resources.Identifier;
 
 /**
- * Porting-Lib has no 26.3 version; local implementation.
+ * Porting-Lib 没有 26.3 版本，本地实现。
  *
- * <p>In datagen {@link ModelFile} represents a model reference, so
- * {@link #toJSON()} returns the model id string (consumed by the blockstate's
- * {@code model} field and {@link ModelBuilder}'s {@code parent} field).
- * The full model JSON is produced by {@link ModelBuilder#toJSON()}.</p>
+ * <p>{@link ModelFile} 在 datagen 里表示「一个模型引用」，因此
+ * {@link #toJSON()} 返回的是模型 id 字符串（供 blockstate 的
+ * {@code model} 字段与 {@link ModelBuilder} 的 {@code parent} 字段使用）。
+ * 完整的模型 JSON 由 {@link ModelBuilder#toJSON()} 产出。</p>
  */
 public abstract class ModelFile {
     protected Identifier location;

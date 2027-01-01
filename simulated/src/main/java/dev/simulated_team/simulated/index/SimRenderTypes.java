@@ -1,15 +1,15 @@
 package dev.simulated_team.simulated.index;
 
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.BlendFactor;
-import com.mojang.blaze3d.shaders.UniformType;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.BlendFactor;
+import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.zurrtum.create.client.AllSpecialTextures;
 import com.zurrtum.create.client.foundation.render.CreateRenderTypes;
 import dev.simulated_team.simulated.Simulated;
@@ -72,10 +72,10 @@ public final class SimRenderTypes {
     private static final RenderPipeline BLOCK_TRANSLUCENT_PIPELINE = terrainPipeline(
             "block_translucent", DefaultVertexFormat.BLOCK, true);
 
-    // 26.3: core/rendertype_text_see_through no longer exists; see-through text is now core/text
-    // plus the IS_SEE_THROUGH shader define (the vanilla RenderPipelines.TEXT_SEE_THROUGH is just
-    // TEXT_SNIPPET + that define). The pipeline declares no SAMPLER2, so not reading the lightmap
-    // under IS_SEE_THROUGH is safe; UV2 in the vertex format is just an unconsumed extra attribute matched by name.
+    // 26.3: core/rendertype_text_see_through 不复存在，see-through 文本现在是 core/text
+    // 加 shader define IS_SEE_THROUGH（原版 RenderPipelines.TEXT_SEE_THROUGH 就是
+    // TEXT_SNIPPET + 这个宏）。管线没有声明 SAMPLER2，所以 IS_SEE_THROUGH 下不再读光照
+    // 贴图是安全的；顶点格式里的 UV2 只是无人消费的多余属性，绑定时按名字匹配。
     private static final RenderPipeline LOCK_PIPELINE = RenderPipelines.register(RenderPipeline.builder()
             .withLocation(Simulated.path("pipeline/lock"))
             .withVertexShader("core/text")
@@ -86,7 +86,7 @@ public final class SimRenderTypes {
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
             .withCull(false)
-            // 26.3: DepthTestFunction.NO_DEPTH_TEST -> CompareOp.ALWAYS_PASS, with depth write off
+            // 26.3: DepthTestFunction.NO_DEPTH_TEST -> CompareOp.ALWAYS_PASS, 且不写深度
             .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
             .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
@@ -97,54 +97,10 @@ public final class SimRenderTypes {
     // by the time shader-pack-safe staff overlays are drawn.
     private static final RenderType STAFF_OVERLAY = create(
             "simulated_staff_overlay", RenderPipelines.LIGHTNING);
-
-    // 26.2 executeTranslucent order: texts -> translucentCustomGeometry (the selection box draws here) ->
-    // translucentBlocksAndItems (crystals/translucent blocks draw here). Both LIGHTNING and ENTITY_TRANSLUCENT_CULL
-    // inherit DepthStencilState.DEFAULT (writeDepth=true): the selection faces/edges draw first and write depth,
-    // depth-rejecting every overlapping crystal pixel - the root cause of crystals turning transparent where the box overlaps.
-    // Fix: clone both pipelines with depth write disabled (depth test kept) so the box no longer pollutes the depth buffer.
-    // (ENTITY_SNIPPET/MATRICES_FOG_SNIPPET are private, so the clones are built from scratch using the raw
-    //  LIGHTNING = GLOBALS+MATRICES_PROJECTION+FOG + core/rendertype_lightning +
-    //  javap-recovered parameters: BlendFunction.LIGHTNING + POSITION_COLOR + QUADS + DEFAULT (depth write off);
-    //  ENTITY_TRANSLUCENT_CULL = ENTITY_SNIPPET (core/entity, DEFAULT depth, cull) +
-    //  ALPHA_CUTOUT 0.1 + SAMPLER1 + TRANSLUCENT (depth write off).)
-    private static final RenderPipeline STAFF_SELECTION_EDGE_PIPELINE = RenderPipelines.register(
-            RenderPipeline.builder()
-                    .withBindGroupLayout(BindGroupLayouts.GLOBALS)
-                    .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
-                    .withBindGroupLayout(BindGroupLayouts.FOG)
-                    .withLocation(Simulated.path("pipeline/staff_selection_edge"))
-                    .withVertexShader("core/rendertype_lightning")
-                    .withFragmentShader("core/rendertype_lightning")
-                    .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
-                    .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
-                    .withPrimitiveTopology(PrimitiveTopology.QUADS)
-                    .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
-                    .build());
-    private static final RenderPipeline STAFF_SELECTION_FACE_PIPELINE = RenderPipelines.register(
-            RenderPipeline.builder()
-                    .withBindGroupLayout(BindGroupLayouts.GLOBALS)
-                    .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
-                    .withBindGroupLayout(BindGroupLayouts.FOG)
-                    .withBindGroupLayout(BindGroupLayouts.LIGHTING)
-                    .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-                    .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
-                    .withBindGroupLayout(BindGroupLayouts.SAMPLER2)
-                    .withLocation(Simulated.path("pipeline/staff_selection_face"))
-                    .withVertexShader("core/entity")
-                    .withFragmentShader("core/entity")
-                    .withShaderDefine("ALPHA_CUTOUT", 0.1f)
-                    .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-                    .withCull(true)
-                    .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
-                    .withVertexBinding(0, DefaultVertexFormat.ENTITY)
-                    .withPrimitiveTopology(PrimitiveTopology.QUADS)
-                    .build());
-
     private static final RenderType STAFF_SELECTION_EDGE = create(
-            "simulated_staff_selection_edge", STAFF_SELECTION_EDGE_PIPELINE);
+            "simulated_staff_selection_edge", RenderPipelines.LIGHTNING);
     private static final RenderType STAFF_SELECTION_FACE = RenderType.create(
-            "simulated_staff_selection_face", RenderSetup.builder(STAFF_SELECTION_FACE_PIPELINE)
+            "simulated_staff_selection_face", RenderSetup.builder(RenderPipelines.ENTITY_TRANSLUCENT_CULL)
                     .withTexture("Sampler0", AllSpecialTextures.CHECKERED.getLocation())
                     .useLightmap().useOverlay().createRenderSetup());
     private static final RenderType LASER = createSorted(
@@ -204,12 +160,7 @@ public final class SimRenderTypes {
                 .withBindGroupLayout(BindGroupLayouts.FOG)
                 .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
                 .withCull(false)
-                // 26.2 uses reversed-Z (depth buffer far=0, near=1, clear depth=0; vanilla pipelines use
-                // GREATER_THAN_OR_EQUAL throughout). The 1.21 LESS_THAN here inverts the depth test:
-                // the beam is discarded when unoccluded (background depth ~= 0) and passes when
-                // occluded by a block (the wall ahead writes a larger depth) - i.e. rendered only when hidden.
-                // Matching DepthStencilState.DEFAULT's GREATER_THAN_OR_EQUAL restores the 1.21.1 behavior.
-                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, depthWrite))
+                .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN, depthWrite))
                 .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
                 .withPrimitiveTopology(PrimitiveTopology.QUADS)
                 .build());
@@ -225,7 +176,7 @@ public final class SimRenderTypes {
                 .withBindGroupLayout(BindGroupLayouts.FOG)
                 .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
                 .withCull(false)
-                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+                .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN, false))
                 .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
                 .withPrimitiveTopology(PrimitiveTopology.QUADS)
                 .build());
@@ -241,7 +192,7 @@ public final class SimRenderTypes {
                 .withBindGroupLayout(BindGroupLayouts.FOG)
                 .withColorTargetState(new ColorTargetState(blend))
                 .withCull(false)
-                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+                .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN, false))
                 .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
                 .withPrimitiveTopology(PrimitiveTopology.QUADS)
                 .build());
@@ -263,7 +214,7 @@ public final class SimRenderTypes {
                 .withPrimitiveTopology(PrimitiveTopology.QUADS);
         if (translucent) {
             builder.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-                    .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false));
+                    .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN, false));
         }
         return RenderPipelines.register(builder.build());
     }

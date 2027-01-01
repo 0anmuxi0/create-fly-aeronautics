@@ -104,8 +104,8 @@ public class PonderSceneMixin implements PonderSceneExtension {
     //todo: pr this to ponder
     @Shadow
     private PonderScene.SceneTransform transform;
-    // 26.3: renderScene no longer takes SubmitNodeStorage (only SubmitNodeCollector remains),
-    // and a @Redirect handler's captured parameters must match the target parameters one for one; any extra one is rejected as an invalid signature.
+    // 26.3: renderScene 的形参里已经没有 SubmitNodeStorage（只剩 SubmitNodeCollector），
+    // @Redirect 处理器的捕获参数必须逐个对齐目标方法形参，多一个就会被判定为签名非法。
     @Redirect(remap = false, method = "renderScene", at = @At(value = "INVOKE",
             target = "Lcom/zurrtum/create/client/ponder/foundation/PonderScene$SceneCamera;set(FF)V"))
     public void onCameraSet(final PonderScene.SceneCamera instance, final float xRotation, final float yRotation,

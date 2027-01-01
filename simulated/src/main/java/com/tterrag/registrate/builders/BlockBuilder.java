@@ -136,9 +136,9 @@ public class BlockBuilder<T extends Block, P> extends AbstractBuilder<Block, T, 
     }
 
     protected void registerLayers(T entry) {
-        // Fabric removed BlockRenderLayerMap in 26.3: chunk layers derive from the block model's texture transparency.
-        // Blocks requesting TRANSLUCENT must declare force_translucent on their model - hand the layer to
-        // RegistrateBlockstateProvider so datagen writes it into the model JSON.
+        // 26.3 起 Fabric 移除了 BlockRenderLayerMap：区块渲染层由方块模型的纹理透明度推导。
+        // 请求 TRANSLUCENT 的方块，其模型必须声明 force_translucent —— 这里把 layer 交给
+        // RegistrateBlockstateProvider，在数据生成阶段写进模型 JSON。
         SimRenderLayers.register(entry, NonNullSupplier.of(renderLayer));
     }
 

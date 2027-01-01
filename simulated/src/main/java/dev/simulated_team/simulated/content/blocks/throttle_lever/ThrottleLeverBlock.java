@@ -33,14 +33,6 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 public class ThrottleLeverBlock extends FaceAttachedHorizontalDirectionalBlock implements IBE<ThrottleLeverBlockEntity>, IWrenchable, CommonRedstoneBlock {
-
-    // 26.2 backport: the Block base class requires an explicit codec() (auto-handled by the registration framework from 26.3 on).
-    public static final com.mojang.serialization.MapCodec<ThrottleLeverBlock> CODEC = net.minecraft.world.level.block.state.BlockBehaviour.simpleCodec(ThrottleLeverBlock::new);
-
-    @Override
-    protected com.mojang.serialization.MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
     public static BooleanProperty INVERTED = BooleanProperty.create("inverted");
 
     public ThrottleLeverBlock(final Properties builder) {

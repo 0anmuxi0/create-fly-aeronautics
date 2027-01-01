@@ -17,8 +17,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * 26.3: crosshair picking moved from GameRenderer.pick(float) to Minecraft.pick(float),
- * so the mixin target moves to Minecraft as well (player / hitResult are its public fields).
+ * 26.3: 准星拾取从 GameRenderer.pick(float) 移到了 Minecraft.pick(float)，
+ * 所以 mixin 的宿主也跟着换到 Minecraft（player / hitResult 都是它的公开字段）。
  */
 @Mixin(Minecraft.class)
 public class GameRendererMixin {

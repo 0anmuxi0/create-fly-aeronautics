@@ -17,25 +17,12 @@ public class PlayerHoldingHandleRenderer {
         holdingPlayers.addAll(uuids);
     }
 
-    /**
-     * 26.2 extraction-phase check: called from AvatarRendererMixin where the entity is
-     * directly available, so the result can be stamped onto the AvatarRenderState and the
-     * submit phase needs no level/entity lookup.
-     */
-    public static boolean isHolding(final java.util.UUID uuid) {
-        return holdingPlayers.contains(uuid);
-    }
-
     public static void afterSetupAnim(final Player player, final HumanoidModel<?> model) {
         if (holdingPlayers.contains(player.getUUID()))
             setHangingPose(model);
     }
 
-    /**
-     * Dedicated two-arms-up pose, ported verbatim from the official 1.21.1
-     * PlayerHoldingHandleRenderer.setHangingPose.
-     */
-    public static void setHangingPose(final HumanoidModel<?> model) {
+    private static void setHangingPose(final HumanoidModel<?> model) {
         if (Minecraft.getInstance().isPaused()) {
             return;
         }

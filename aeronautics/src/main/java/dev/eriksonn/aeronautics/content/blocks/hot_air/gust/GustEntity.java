@@ -140,8 +140,7 @@ public class GustEntity extends Entity {
 
     @Override
     public @NotNull PushReaction getPistonPushReaction() {
-        // 26.2: PushReaction has no IGNORE_ENTITY (added in 26.3); the closest equivalent is IGNORE.
-        return PushReaction.IGNORE;
+        return PushReaction.IGNORE_ENTITY;
     }
 
     @Override

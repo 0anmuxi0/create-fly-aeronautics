@@ -13,8 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(FogRenderer.class)
 public abstract class FogRendererMixin {
     /**
-     * Since 26.3, {@code computeFogColor} no longer returns a {@link Vector4f}; the color
-     * is written into the last out-parameter {@code dest} instead.
+     * 26.3 起 {@code computeFogColor} 不再返回 {@link Vector4f}，颜色改为写入最后一个出参 {@code dest}。
      */
     @Inject(method = "computeFogColor", at = @At("RETURN"))
     private void aeronautics$levititeFogColor(final Camera camera, final float partialTick,

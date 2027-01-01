@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter;
 
+import net.minecraft.util.Prediction;
 
 import com.google.common.collect.ImmutableList;
 import com.zurrtum.create.AllItems;
@@ -51,14 +52,6 @@ import java.util.List;
 import java.util.UUID;
 
 public class LinkedTypewriterBlock extends HorizontalDirectionalBlock implements IBE<LinkedTypewriterBlockEntity>, IWrenchable {
-
-    // 26.2 backport: the Block base class requires an explicit codec() (auto-handled by the registration framework from 26.3 on).
-    public static final com.mojang.serialization.MapCodec<LinkedTypewriterBlock> CODEC = net.minecraft.world.level.block.state.BlockBehaviour.simpleCodec(LinkedTypewriterBlock::new);
-
-    @Override
-    protected com.mojang.serialization.MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final net.minecraft.world.level.block.state.properties.Property<Direction> HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
 
@@ -173,7 +166,7 @@ public class LinkedTypewriterBlock extends HorizontalDirectionalBlock implements
         if (world instanceof ServerLevel) {
             if (player != null && player.isCreative()) {
                 Block.getDrops(state, (ServerLevel) world, pos, world.getBlockEntity(pos), player, context.getItemInHand()).forEach((itemStack) -> {
-                    player.getInventory().placeItemBackInInventory(itemStack, true);
+                    player.getInventory().placeItemBackInInventory(itemStack, Prediction.SERVER_ONLY);
                 });
             }
         }

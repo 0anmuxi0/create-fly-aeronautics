@@ -33,7 +33,7 @@ public abstract class GuiGraphicsMixin {
                                               final int y,
                                               final int seed,
                                               final Operation<Void> original) {
-        final boolean isStaff = stack.is(SimItems.PHYSICS_STAFF.get());
+        final boolean isStaff = stack.is(SimItems.PHYSICS_STAFF);
 
 
         if (isStaff) {

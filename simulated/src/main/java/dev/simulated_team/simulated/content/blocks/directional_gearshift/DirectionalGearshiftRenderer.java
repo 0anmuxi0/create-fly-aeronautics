@@ -10,38 +10,16 @@ import dev.simulated_team.simulated.index.SimPartialModels;
 import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class DirectionalGearshiftRenderer extends SplitShaftRenderer {
     public DirectionalGearshiftRenderer(final BlockEntityRendererProvider.Context context) {
         super(context);
-    }
-
-    /**
-     * 26.2's {@code SplitShaftRenderer} is state based: it bakes its shaft halves
-     * during {@code extractRenderState} and only replays them in {@code submit},
-     * so the legacy {@code renderSafe} below is never invoked by the pipeline.
-     * Append the rotating barrel parts here instead. {@code renderDynamicParts}
-     * derives every angle from {@code AnimationTickHolder#getRenderTime} and live
-     * block-entity state, so recomputing them during submit stays frame-correct.
-     */
-    @Override
-    public void submit(final SplitShaftRenderState state, final PoseStack ms, final SubmitNodeCollector bufferSource,
-                       final CameraRenderState cameraState) {
-        super.submit(state, ms, bufferSource, cameraState);
-        final ClientLevel level = Minecraft.getInstance().level;
-        if (level == null || !(level.getBlockEntity(state.blockPos) instanceof SplitShaftBlockEntity be)) {
-            return;
-        }
-        renderDynamicParts(be, 0.0f, ms, bufferSource, state.lightCoords);
     }
 
     protected void renderSafe(final SplitShaftBlockEntity be, final float partialTicks, final PoseStack ms, final SubmitNodeCollector bufferSource,

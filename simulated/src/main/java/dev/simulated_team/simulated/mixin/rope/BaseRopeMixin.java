@@ -15,31 +15,29 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 /**
- * Sable ships its own client-side rope set (a static {@code RopeManager} table + {@code BaseRope}), and our
- * {@code ServerRopeStrand extends RopePhysicsObject} is exactly a Sable rope physics object, so
- * {@code SubLevelPhysicsSystem} syncs <b>our</b> ropes verbatim into Sable's table, with two consequences:
+ * sable 在客户端自带一套绳子（{@code RopeManager} 静态表 + {@code BaseRope}），而我们的
+ * {@code ServerRopeStrand extends RopePhysicsObject} 正是 sable 的绳子物理对象，于是
+ * {@code SubLevelPhysicsSystem} 会把<b>我们的</b>绳子原样同步进 sable 的表里，产生两个后果：
  *
  * <ol>
- *   <li>{@code RopeManager.renderAll -> BaseRope.render} draws our ropes again as blocks, overlapping
- *       the real ropes drawn by {@code RopeStrandRenderer};</li>
- *   <li>{@code MinecraftMixin.sable$attackRope} picks <b>our</b> ropes via {@code RopeManager.pick} by UUID, then
- *       sends Sable's own {@code ServerboundRemoveRopePacket} and
- *       consumes the left-click attack via {@code setReturnValue(false)} - the server deletes only the physics object and
- *       never clears the block state, so our own {@code RopeBreakPacket} can never be sent.</li>
+ *   <li>{@code RopeManager.renderAll -> BaseRope.render} 把我们的绳子当方块再画一遍，和
+ *       {@code RopeStrandRenderer} 画的真绳子叠在一起；</li>
+ *   <li>{@code MinecraftMixin.sable$attackRope} 用 {@code RopeManager.pick} 按 UUID 拾取到
+ *       <b>我们的</b>绳子，随后发 sable 自己的 {@code ServerboundRemoveRopePacket} 并
+ *       {@code setReturnValue(false)} 吃掉左键攻击 —— 服务端只删物理对象、不清方块状态，
+ *       我们自己的 {@code RopeBreakPacket} 永远发不出去。</li>
  * </ol>
  *
- * <p>The surgery only targets ropes owned by us (ownership checked via {@code ClientLevelRopeManager}),
- * so ropes spawned by Sable itself still render/pick as before:
+ * <p>这里只针对"归我们所有的"绳子做手术（用 {@code ClientLevelRopeManager} 判定归属），
+ * 因此 sable 自己 spawn 的绳子仍然按原样渲染/拾取：
  * <ul>
- *   <li>{@code render} is cancelled outright - drawing is left entirely to {@code RopeStrandRenderer};</li>
- *   <li>{@code getPoints} returns empty - {@code pick}'s per-segment loop skips it naturally,
- *       so Sable can never select our ropes and its rope-hooking logic becomes a no-op.</li>
+ *   <li>{@code render} 直接取消 —— 绘制完全交给 {@code RopeStrandRenderer}；</li>
+ *   <li>{@code getPoints} 返回空表 —— {@code pick} 的逐段循环自然跳过它，
+ *       于是 sable 永远选不中我们的绳子，其打绳逻辑形同虚设。</li>
  * </ul>
  */
 @Mixin(value = BaseRope.class, remap = false)
@@ -48,17 +46,6 @@ public abstract class BaseRopeMixin {
     @Shadow
     @Final
     protected UUID id;
-
-    /**
-     * IDs that were ever present in the client strand table. Sable's physics system keeps syncing a
-     * removed strand as a raw BaseRope for a while (race between removeObject and the rope sync),
-     * and after a break the strand is gone from the client table, so belongsToStrand() alone no
-     * longer recognises it - leaving a brown debug-quad box floating where the rope was. Any rope
-     * whose id ever belonged to one of our strands is ours forever: never render the sable shell
-     * for it, even after the break.
-     */
-    @Unique
-    private static final Set<UUID> simulated$seenStrandIds = new ObjectOpenHashSet<>();
 
     @Unique
     private boolean simulated$belongsToStrand() {
@@ -69,26 +56,17 @@ public abstract class BaseRopeMixin {
         return ClientLevelRopeManager.getOrCreate(minecraft.level).getStrand(this.id) != null;
     }
 
-    @Unique
-    private boolean simulated$isOurRope() {
-        if (this.simulated$belongsToStrand()) {
-            simulated$seenStrandIds.add(this.id);
-            return true;
-        }
-        return simulated$seenStrandIds.contains(this.id);
-    }
-
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
     private void simulated$skipOurRopeRender(final PoseStack poseStack, final SubmitNodeCollector collector,
                                              final Vec3 cameraPos, final CallbackInfo ci) {
-        if (this.simulated$isOurRope()) {
+        if (this.simulated$belongsToStrand()) {
             ci.cancel();
         }
     }
 
     @Inject(method = "getPoints", at = @At("HEAD"), cancellable = true)
     private void simulated$hideOurRopeFromPick(final CallbackInfoReturnable<List<Vec3>> cir) {
-        if (this.simulated$isOurRope()) {
+        if (this.simulated$belongsToStrand()) {
             cir.setReturnValue(List.of());
         }
     }

@@ -105,10 +105,6 @@ public class ServerRopeStrand extends RopePhysicsObject {
     public ServerRopeStrand(final UUID uuid, final Collection<Vector3d> points) {
         super(points, 0.125);
         this.uuid = uuid;
-        // Sable physics syncs this strand to clients as a BaseRope and renders it with its raw color;
-        // without this the strand defaults to 0xFFFFFFFF (white) and snapping a rope spawns a white
-        // floating box. Match the rope model brown so broken-off segments look like rope.
-        this.color = 0xFF8B5A2B;
     }
 
     public boolean needsSync() {

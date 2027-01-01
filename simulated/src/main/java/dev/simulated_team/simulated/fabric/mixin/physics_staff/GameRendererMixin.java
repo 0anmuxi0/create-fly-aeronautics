@@ -21,21 +21,19 @@ public abstract class GameRendererMixin {
     private Minecraft minecraft;
 
     /**
-     * In 26.3 {@code LevelRenderer.render} no longer takes matrix parameters (they moved into {@code CameraRenderState}),
-     * so the local {@code projectionMatrix} is read inside {@code GameRenderer.renderLevel} at the moment the level render
-     * actually starts - that local holds the world projection matrix after view bobbing and portal/nausea effects,
-     * as uploaded to {@code ProjectionMatrixBuffer}, matching what older versions passed to {@code renderLevel}.
+     * 26.3 的 {@code LevelRenderer.render} 不再接收矩阵参数（矩阵收进了 {@code CameraRenderState}），
+     * 所以改为在 {@code GameRenderer.renderLevel} 里、真正发起关卡渲染的那一刻，取出局部的
+     * {@code projectionMatrix}。这个局部正是「视角摇晃 + 传送门/眩晕效果」之后、上传给
+     * {@code ProjectionMatrixBuffer} 的世界投影矩阵，与旧版传给 {@code renderLevel} 的参数一致。
      */
     @Inject(method = "renderLevel", at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/LevelRenderer;render("
                     + "Lcom/mojang/blaze3d/resource/GraphicsResourceAllocator;"
-                    + "Lnet/minecraft/client/DeltaTracker;"
                     + "Z"
                     + "Lnet/minecraft/client/renderer/state/level/CameraRenderState;"
-                    + "Lorg/joml/Matrix4fc;"
-                    + "Lcom/mojang/blaze3d/buffers/GpuBufferSlice;"
-                    + "Lorg/joml/Vector4f;Z)V"
+                    + "Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;"
+                    + "Lorg/joml/Vector4f;ZZ)V"
     ))
     private void simulated$captureWorldProjection(final CallbackInfo ci,
                                                   @Local(name = "projectionMatrix") final Matrix4f projection) {

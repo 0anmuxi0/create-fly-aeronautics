@@ -1,4 +1,5 @@
 package dev.simulated_team.simulated.content.items.spring;
+import net.minecraft.world.item.component.SwingAnimation;
 
 import dev.ryanhcode.sable.Sable;
 import dev.simulated_team.simulated.client.SubLevelAABBOutline;
@@ -58,9 +59,6 @@ public class SpringItemHandler implements InteractCallback {
     public Result onUse(final int modifiers, final int action, final KeyMapping rightKey) {
         final LocalPlayer player = (LocalPlayer) SimDistUtil.getClientPlayer();
         final Level level = player.level();
-        dev.simulated_team.simulated.Simulated.LOGGER.info(
-                "[spring-use] onUse action={} hand={} linkPos={}",
-                action, this.getHandOrNull(player), this.linkPos);
 
         if (action == InputConstants.PRESS) {
             final InteractionHand hand = this.getHandOrNull(player);
@@ -71,7 +69,7 @@ public class SpringItemHandler implements InteractCallback {
 
             if (this.linkPos != null) {
                 if (player.isShiftKeyDown()) {
-                    player.swing(hand, false);
+                    player.swing(hand, SwingAnimation.DEFAULT, false);
 
                     this.reset(true);
                     return new Result(true);
@@ -100,7 +98,7 @@ public class SpringItemHandler implements InteractCallback {
                     return Result.empty();
                 }
 
-                player.swing(hand, false);
+                player.swing(hand, SwingAnimation.DEFAULT, false);
                 VeilPacketManager.server().sendPacket(new PlaceSpringPacket(this.linkPos, pos, this.linkDirection, dir, hand));
                 this.reset(false);
                 return new Result(true);
@@ -141,10 +139,6 @@ public class SpringItemHandler implements InteractCallback {
         final ItemStack offHandItem = player.getItemInHand(InteractionHand.OFF_HAND);
 
         InteractionHand hand = null;
-        dev.simulated_team.simulated.Simulated.LOGGER.info(
-                "[spring-use] getHandOrNull main={}({}) off={}({})",
-                mainItem.getItem(), mainItem.getItem().getClass().getName(),
-                offHandItem.getItem(), offHandItem.getItem().getClass().getName());
         if (mainItem.getItem() instanceof SpringItem) {
             hand = InteractionHand.MAIN_HAND;
         } else if (offHandItem.getItem() instanceof SpringItem) {

@@ -91,8 +91,8 @@ public class LinkedTypewriterScreen extends AbstractSimiContainerScreen<LinkedTy
                         // The 16 pixels of padding make a 56-pixel target
                         // around the 40-pixel model, whose center is 28 / 40.
                         pose.translate(0.7, 0.7, 0);
-                        pose.mulPose(Axis.XP.rotationDegrees(-22));
-                        pose.mulPose(Axis.YP.rotationDegrees(153));
+                        pose.rotateDegrees(Axis.XP, -22);
+                        pose.rotateDegrees(Axis.YP, 153);
                         pose.scale(1, -1, 1);
                         pose.translate(-0.5, -0.5, -0.5);
                     });
@@ -183,18 +183,7 @@ public class LinkedTypewriterScreen extends AbstractSimiContainerScreen<LinkedTy
             }
         }
 
-        // 26.2: AbstractContainerScreen.extractContents is responsible for
-        // Screen.extractRenderState, which walks the renderables list and
-        // extracts every widget registered through addRenderableWidget, and
-        // for the (inactive here) slot pass. Skipping the super call means the
-        // keyboard rows and the action buttons are never drawn at all, while
-        // their input handling (which runs off the children list) keeps
-        // working. Draw the window contents first, then let super extract the
-        // widgets on top of them, matching the ordering of the Create port's
-        // own container screens.
         this.modifier.extractBackground(graphics);
-
-        super.extractContents(graphics, mouseX, mouseY, partialTick);
     }
 
     private void renderTypewriter(final GuiGraphicsExtractor graphics) {
@@ -383,11 +372,11 @@ public class LinkedTypewriterScreen extends AbstractSimiContainerScreen<LinkedTy
         fourth.addKey(key, InputConstants.KEY_END, null);
 
         fifth.addKey(key + 4, InputConstants.KEY_LCONTROL, null);
-        fifth.addKey(key, InputConstants.KEY_LSUPER, null);
+        fifth.addKey(key, InputConstants.KEY_LGUI, null);
         fifth.addKey(key, InputConstants.KEY_LALT, null);
         fifth.addKey(key + 74, InputConstants.KEY_SPACE, null);
         fifth.addKey(key, InputConstants.KEY_RALT, null);
-        fifth.addKey(key, InputConstants.KEY_RSUPER, null);
+        fifth.addKey(key, InputConstants.KEY_RGUI, null);
         fifth.addKey(key + 4, InputConstants.KEY_RCONTROL, null);
         fifth.addKey(key, InputConstants.KEY_LEFT, SimIcons.KEY_ARROW_LEFT);
         fifth.addKey(key, InputConstants.KEY_DOWN, SimIcons.KEY_ARROW_DOWN);

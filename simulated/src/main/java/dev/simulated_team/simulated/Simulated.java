@@ -44,6 +44,7 @@ public final class Simulated {
         SimulatedCommonEvents.register();
         SimBlockMovementChecks.register();
         SimAssemblyHelper.register();
+        SimModCompatibilityService.initLoaded();
 
         SableEventPlatform.INSTANCE.onPhysicsTick(SimulatedCommonEvents::onPhysicsTick);
         SableEventPlatform.INSTANCE.onPostPhysicsTick(SimulatedCommonEvents::onPostPhysicsTick);

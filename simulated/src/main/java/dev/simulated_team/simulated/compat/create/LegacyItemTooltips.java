@@ -48,13 +48,13 @@ public final class LegacyItemTooltips {
     }
 
     /**
-     * 26.3 deferred default item component binding from {@code Bootstrap} to world load (integrated:
-     * {@code ReloadableServerResources}; dedicated: {@code RegistryDataCollector} during configuration),
-     * so {@code item.getDefaultInstance()} in the client entrypoint throws "Components not bound yet".
+     * 26.3 把元素默认组件的绑定从 {@code Bootstrap} 推迟到了世界加载（单人是
+     * {@code ReloadableServerResources}，多人是配置阶段的 {@code RegistryDataCollector}），
+     * 所以客户端 entrypoint 里 {@code item.getDefaultInstance()} 会抛 "Components not bound yet"。
      *
-     * <p>The {@link Rarity} used for coloring is such a component, so construct {@link ItemDescription.Modifier}
-     * lazily at first tooltip display: {@code TooltipModifier#modify} receives a non-null {@link Player}
-     * (Create's {@code ItemStackMixin} null-checks before calling), and a player implies a loaded world with bound components.</p>
+     * <p>配色用到的 {@link Rarity} 正是这样一个组件，因此把 {@link ItemDescription.Modifier}
+     * 的构造推迟到第一次展示 tooltip：{@code TooltipModifier#modify} 的 {@link Player} 参数非空
+     * （Create 的 {@code ItemStackMixin} 会先判空再调用），而玩家存在就意味着世界已加载、组件已绑定。</p>
      */
     private static final class LazyItemDescription implements TooltipModifier {
         private final Item item;

@@ -23,7 +23,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 
 /**
- * Porting-Lib has no 26.3 version; local stub.
+ * Porting-Lib 没有 26.3 版本，本地桩实现。
  */
 public abstract class BlockStateProvider implements DataProvider {
     protected final PackOutput output;
@@ -79,8 +79,8 @@ public abstract class BlockStateProvider implements DataProvider {
     }
 
     /**
-     * In 26.3 {@link Identifier#withDefaultNamespace} treats the whole string as a path and throws when
-     * it encounters a colon inside {@code ns:path}; datagen parents are often full ids though.
+     * 26.3 的 {@link Identifier#withDefaultNamespace} 会把整个字符串当路径，遇到
+     * {@code ns:path} 里的冒号会直接抛异常；而 datagen 的 parent 传递的常常就是完整 id。
      */
     public Identifier mcLoc(final String path) {
         return path.indexOf(':') >= 0 ? Identifier.parse(path) : Identifier.withDefaultNamespace(path);
@@ -162,8 +162,8 @@ public abstract class BlockStateProvider implements DataProvider {
     }
 
     /**
-     * Blocks mounted on floor/wall/ceiling: {@code floor} stays unrotated, {@code wall} rotates 90 degrees about X,
-     * {@code ceiling} rotates 180 degrees about X plus an extra 180 degrees of y.
+     * 贴在地面/墙面/天花板上的方块：{@code floor} 不旋转，{@code wall} 绕 X 转 90°，
+     * {@code ceiling} 绕 X 转 180° 并把 y 再补 180°。
      */
     public void horizontalFaceBlock(final Block block, final ModelFile model) {
         horizontalFaceBlock(block, state -> model);
@@ -193,7 +193,7 @@ public abstract class BlockStateProvider implements DataProvider {
         });
     }
 
-    /** Six-way blocks: up/down rotate about X only; the four horizontal directions rotate 90 degrees about X then rotate y by facing. */
+    /** 六向方块：up/down 只绕 X，四个水平方向绕 X 90° 再按 facing 转 y。 */
     public void directionalBlock(final Block block, final ModelFile model) {
         directionalBlock(block, state -> model);
     }
@@ -217,9 +217,9 @@ public abstract class BlockStateProvider implements DataProvider {
     }
 
     /**
-     * In 26.3 there is no dedicated {@code DirectionProperty} anymore - the direction property is an
-     * {@code EnumProperty<Direction>}; it is looked up from the block's own facing property,
-     * so four-way horizontal, six-way and three-way mounted blocks all get their correct value sets.
+     * 26.3 里已经没有独立的 {@code DirectionProperty}，方向属性就是
+     * {@code EnumProperty<Direction>}；按方块自己的 {@code facing} 属性取，
+     * 这样水平四向 / 六向 / 贴面三向的方块都能拿到各自正确的取值集合。
      */
     @SuppressWarnings("unchecked")
     private static EnumProperty<Direction> facingProperty(final Block block) {
@@ -232,9 +232,9 @@ public abstract class BlockStateProvider implements DataProvider {
     }
 
     /**
-     * In 26.3 {@link Direction#toYRot()} returns a float with the values
-     * south=0 / west=90 / north=180 / east=270, while blockstate JSON rotates y with the convention
-     * north=0 / east=90 / south=180 / west=270 - exactly 180 degrees apart.
+     * 26.3 的 {@link Direction#toYRot()} 返回 float，且取值是
+     * south=0 / west=90 / north=180 / east=270，而方块状态 JSON 的 y 旋转约定是
+     * north=0 / east=90 / south=180 / west=270，正好差 180°。
      */
     private static int yRot(final Direction direction) {
         return (int) ((direction.toYRot() + 180) % 360);
@@ -250,7 +250,7 @@ public abstract class BlockStateProvider implements DataProvider {
         registerStatesAndModels();
 
         final List<CompletableFuture<?>> futures = new ArrayList<>();
-        // PathProvider inserts the <namespace>; concatenating getOutputFolder() directly would miss it
+        // PathProvider 负责插入 <namespace>，直接拼 getOutputFolder() 会漏掉它
         final PackOutput.PathProvider blockstates = this.output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "blockstates");
         final PackOutput.PathProvider models = this.output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "models");
 

@@ -49,14 +49,6 @@ import java.util.Arrays;
 public class SteeringWheelBlock extends HorizontalDirectionalBlock
         implements IBE<SteeringWheelBlockEntity>, ProperWaterloggedBlock, IRotate, IHaveBigOutline, QuietUse, IDirectionalAnalogOutput {
 
-    // 26.2 backport: the Block base class requires an explicit codec() (auto-handled by the registration framework from 26.3 on).
-    public static final com.mojang.serialization.MapCodec<SteeringWheelBlock> CODEC = net.minecraft.world.level.block.state.BlockBehaviour.simpleCodec(SteeringWheelBlock::new);
-
-    @Override
-    protected com.mojang.serialization.MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
-
     public static final BooleanProperty ON_FLOOR = BooleanProperty.create("on_floor");
 
     public SteeringWheelBlock(final Properties properties) {

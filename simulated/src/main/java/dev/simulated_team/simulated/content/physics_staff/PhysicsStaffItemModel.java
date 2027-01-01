@@ -1,9 +1,8 @@
 package dev.simulated_team.simulated.content.physics_staff;
 
-import java.util.List;
 import org.joml.Matrix4fc;
 
-import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.geometry.ItemQuads;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -128,9 +127,9 @@ public final class PhysicsStaffItemModel implements ItemModel, SpecialModelRende
                     matrices -> {
                         commonTransform.accept(matrices);
                         matrices.translate(0, 9 / 16.0, 0);
-                        matrices.mulPose(Axis.YP.rotationDegrees(currentSide * 180));
+                        matrices.rotateDegrees(Axis.YP, currentSide * 180);
                         matrices.translate(-3 / 16.0, 0, 0);
-                        matrices.mulPose(Axis.ZP.rotationDegrees(animation.openAmount() * 20));
+                        matrices.rotate(Axis.ZP.rotationDegrees(animation.openAmount() * 20));
                     }, -1, false, partialTicks);
         }
 
@@ -146,7 +145,6 @@ public final class PhysicsStaffItemModel implements ItemModel, SpecialModelRende
                 final Matrix4f orientation = new Matrix4f(matrices.last().pose());
                 orientation.m30(0).m31(0).m32(0);
                 orientation.invert();
-                // JOML Matrix4f applies quaternion rotation via rotate(Quaternionfc) (mulPose is blaze3d-only).
                 orientation.rotate(handler.lastCubeOrientation);
                 matrices.mulPose(orientation);
             }
@@ -225,13 +223,13 @@ public final class PhysicsStaffItemModel implements ItemModel, SpecialModelRende
 
             final Quaternionf aim = SimMathUtils.getQuaternionfFromVectorRotation(
                     new Vector3d(0, 0, -1), direction);
-            matrices.mulPose(quaternion.identity().rotateY(-Mth.HALF_PI));
-            matrices.mulPose(aim.slerp(quaternion.identity(), 0.6f));
-            matrices.mulPose(quaternion.identity().rotateY(Mth.HALF_PI));
+            matrices.rotate(quaternion.identity().rotateY(-Mth.HALF_PI));
+            matrices.rotate(aim.slerp(quaternion.identity(), 0.6f));
+            matrices.rotate(quaternion.identity().rotateY(Mth.HALF_PI));
         }
 
         final float handMultiplier = displayContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND ? -1 : 1;
-        matrices.mulPose(quaternion.identity().rotateZ(
+        matrices.rotate(quaternion.identity().rotateZ(
                 (float) Math.toRadians((tilt * 0.5f + 0.5f) * -61) * handMultiplier));
     }
 
@@ -248,10 +246,10 @@ public final class PhysicsStaffItemModel implements ItemModel, SpecialModelRende
         final LayerRenderState layer = state.newLayer();
         layer.setExtents(part.extents());
         item.properties().applyToLayer(layer, displayContext);
-        part.quads().forEach(layer.prepareQuadList()::add);
+        layer.setQuads(ItemQuads.split(part.quads()));
         layer.setFoilType(foil);
         layer.setupSpecialModel(this,
-                new RenderData(layer, part.quads(), displayContext, foil,
+                new RenderData(layer, ItemQuads.split(part.quads()), displayContext, foil,
                         transform, lightOverride, captureFocus, partialTicks));
     }
 
@@ -307,7 +305,7 @@ public final class PhysicsStaffItemModel implements ItemModel, SpecialModelRende
 
     public record RenderData(
             LayerRenderState layer,
-            List<BakedQuad> quads,
+            ItemQuads quads,
             ItemDisplayContext displayContext,
             ItemStackRenderState.FoilType foil,
             Consumer<PoseStack> transform,

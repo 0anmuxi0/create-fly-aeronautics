@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.simulated_team.simulated.compat.create.FilteringRenderer;
 import dev.simulated_team.simulated.compat.create.SafeBlockEntityRenderer;
-import dev.simulated_team.simulated.compat.create.SableSubLevelCompat;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import dev.simulated_team.simulated.index.SimPartialModels;
@@ -30,11 +29,7 @@ public class GimbalSensorRenderer extends SafeBlockEntityRenderer<GimbalSensorBl
     protected void renderSafe(final GimbalSensorBlockEntity be, final float partialTicks, final PoseStack ms, final SubmitNodeCollector buffer, final int light, final int overlay) {
         FilteringRenderer.renderOnBlockEntity(be, partialTicks, ms, buffer, light, overlay);
 
-        // See SableSubLevelCompat: a sub-level BE reports the parent world as its owner,
-        // so supportsVisualization stays true inside physical structures while the
-        // Flywheel visual is positioned in plot space and invisible there; the animated
-        // parts must be drawn by this renderer instead.
-        if (VisualizationManager.supportsVisualization(be.getLevel()) && !SableSubLevelCompat.isInSubLevel(be)) {
+        if (VisualizationManager.supportsVisualization(be.getLevel())) {
             return;
         }
 

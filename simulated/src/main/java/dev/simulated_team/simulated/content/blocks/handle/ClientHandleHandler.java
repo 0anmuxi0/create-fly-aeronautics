@@ -1,4 +1,5 @@
 package dev.simulated_team.simulated.content.blocks.handle;
+import net.minecraft.world.item.component.SwingAnimation;
 
 import com.zurrtum.create.AllItems;
 import dev.ryanhcode.sable.Sable;
@@ -55,9 +56,7 @@ public class ClientHandleHandler extends BlockHoldInteraction {
         final Vec3 eyePosition = player.getEyePosition();
         this.desiredRange = (float) Math.min(projected.distance(eyePosition.x, eyePosition.y, eyePosition.z), Math.min(HandleBlockEntity.MAX_HANDLE_RANGE, player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE).getValue()));
         this.movingSubLevel = player.isShiftKeyDown();
-        // 1.21.1 parity: the reference calls player.swing(hand) here (LocalPlayer override
-        // sets the swing state and syncs ServerboundSwingPacket to the server).
-        player.swing(hand);
+        player.swing(hand, SwingAnimation.DEFAULT, false);
 
         super.startHold(level, player, blockPos);
         this.sendUpdate(false);
@@ -93,17 +92,11 @@ public class ClientHandleHandler extends BlockHoldInteraction {
 
         final Minecraft minecraft = Minecraft.getInstance();
 
-        // 1.21.1 parity: the reference pins the swing state fields directly every tick
-        // (swingTime = 0, swinging = true, swingingArm = MAIN_HAND) instead of calling
-        // swing(). swing() only restarts once swingTime passes half the swing duration,
-        // so per-tick swing() re-triggers a full use animation every few ticks; pinning
-        // the fields keeps attackAnim at a constant small value, so the first-person arm
-        // holds a steady reach pose toward the handle instead of repeatedly swinging.
-        // Pin the pose in every camera mode: in third person the vanilla swing loop re-triggers
-        // a full use animation while the hold is active, which reads as a repeated "use" swing.
-        player.swingTime = 0;
-        player.swinging = true;
-        player.swingingArm = InteractionHand.MAIN_HAND;
+        // force constant swinging for "animation" in first person
+        if (!minecraft.gameRenderer.mainCamera().isDetached()) {
+            player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+        }
+
         if (player.isFallFlying()) {
             player.stopFallFlying();
         }

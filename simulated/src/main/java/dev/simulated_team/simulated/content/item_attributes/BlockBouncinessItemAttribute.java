@@ -30,7 +30,7 @@ public record BlockBouncinessItemAttribute(double bounciness) implements ItemAtt
 	public boolean appliesTo(final ItemStack stack, final Level world) {
 		if(stack.getItem() instanceof final BlockItem item) {
 			final BlockStateExtension extension = (BlockStateExtension) item.getBlock().defaultBlockState();
-			return extension.sable$getProperty(PhysicsBlockPropertyTypes.RESTITUTION.get()) == this.bounciness();
+			return extension.sable$getProperty(PhysicsBlockPropertyTypes.FRICTION.get()) == this.bounciness();
 		}
 		return false;
 	}
@@ -61,8 +61,8 @@ public record BlockBouncinessItemAttribute(double bounciness) implements ItemAtt
 		public List<ItemAttribute> getAllAttributes(final ItemStack stack, final Level level) {
 			if(stack.getItem() instanceof final BlockItem item) {
 				final BlockStateExtension extension = (BlockStateExtension) item.getBlock().defaultBlockState();
-				final double restitution = extension.sable$getProperty(PhysicsBlockPropertyTypes.RESTITUTION.get());
-				return List.of(new BlockBouncinessItemAttribute(restitution));
+				final double mass = extension.sable$getProperty(PhysicsBlockPropertyTypes.RESTITUTION.get());
+				return List.of(new BlockBouncinessItemAttribute(mass));
 			}
 			return List.of();
 		}

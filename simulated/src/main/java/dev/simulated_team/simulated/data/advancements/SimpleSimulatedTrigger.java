@@ -6,10 +6,10 @@ import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Unconditional trigger: any player progress holding this criterion completes immediately.
+ * 无条件触发器：任何持有该条件的玩家进度都会立刻完成。
  *
- * <p>In 26.3 the predicate receives the decoded {@link Instance} (the old design passed runtime supplier lists),
- * so this always returns {@code true}.</p>
+ * <p>26.3 中判定谓词的入参是解码出来的 {@link Instance}（旧版是运行时 supplier 列表），
+ * 这里始终返回 {@code true}。</p>
  */
 public class SimpleSimulatedTrigger extends SimulatedCriterionTriggerBase<SimulatedCriterionTriggerBase.Instance> {
 

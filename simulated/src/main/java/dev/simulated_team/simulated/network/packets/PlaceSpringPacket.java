@@ -53,14 +53,7 @@ public record PlaceSpringPacket(BlockPos parentPos, BlockPos childPos, Direction
 
         final ItemStack spring = player.getItemInHand(this.hand);
         final double distanceSquared = Sable.HELPER.distanceSquaredWithSubLevels(level, Vec3.atCenterOf(parentRelative), Vec3.atCenterOf(childRelative));
-        if (!(spring.getItem() instanceof SpringItem)) {
-            Simulated.LOGGER.debug("[spring-diag] Rejected PlaceSpringPacket from {}: held item in {} is not a SpringItem (parent={} child={})",
-                    player.getGameProfile().name(), this.hand, this.parentPos(), this.childPos());
-            return;
-        }
-        if (distanceSquared > (SpringItemHandler.MAX_LENGTH + 1) * (SpringItemHandler.MAX_LENGTH + 1)) {
-            Simulated.LOGGER.debug("[spring-diag] Rejected PlaceSpringPacket from {}: out of range distSq={} (parent={} child={})",
-                    player.getGameProfile().name(), String.format("%.2f", distanceSquared), this.parentPos(), this.childPos());
+        if (!(spring.getItem() instanceof SpringItem) || distanceSquared > (SpringItemHandler.MAX_LENGTH + 1) * (SpringItemHandler.MAX_LENGTH + 1)) {
             return;
         }
 
@@ -68,8 +61,6 @@ public record PlaceSpringPacket(BlockPos parentPos, BlockPos childPos, Direction
         final SpringBlockEntity partnerSpring = this.addSpring(level, childRelative, parentRelative, this.childFacing(), false, (float) distanceSquared);
 
         if (controllerSpring == null || partnerSpring == null) {
-            Simulated.LOGGER.debug("[spring-diag] Spring block placement failed (BE missing, likely canSurvive=false) at {} / {}; reverting to air",
-                    parentRelative, childRelative);
             level.setBlockAndUpdate(parentRelative, Blocks.AIR.defaultBlockState());
             level.setBlockAndUpdate(childRelative, Blocks.AIR.defaultBlockState());
             return;

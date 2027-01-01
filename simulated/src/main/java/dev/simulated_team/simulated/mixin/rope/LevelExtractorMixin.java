@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * In 26.3 block-outline extraction moved from {@code LevelRenderer} to {@link LevelExtractor},
- * with the signature {@code extractBlockOutline(Camera, LevelRenderState)} unchanged.
+ * 26.3 里方块描边的提取从 {@code LevelRenderer} 挪到了 {@link LevelExtractor}，
+ * 签名 {@code extractBlockOutline(Camera, LevelRenderState)} 保持不变。
  */
 @Mixin(LevelExtractor.class)
 public class LevelExtractorMixin {

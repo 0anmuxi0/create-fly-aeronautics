@@ -50,7 +50,7 @@ def bundledMetadata = layout.buildDirectory.file('generated/4in1/fabric.mod.json
 
 def generate4In1Metadata = tasks.register('generate4In1Metadata') {
     group = 'build'
-    description = 'Generates Fabric metadata for the Aeronautics, Simulated and Offroad bundle.'
+    description = 'Generates Fabric metadata for the optional four-mod bundle.'
     dependsOn ':aeronautics:processResources'
     inputs.file(aeronauticsMetadata)
     inputs.property('nestedModules', bundledModuleNames)
@@ -75,11 +75,11 @@ def generate4In1Metadata = tasks.register('generate4In1Metadata') {
 
 tasks.register('build4In1Jar', Jar) {
     group = 'build'
-    description = 'Builds one Fabric JAR containing Aeronautics, Simulated and Offroad; Sable is installed separately.'
+    description = 'Builds one Fabric JAR containing Sable, Simulated, Offroad, and Aeronautics.'
     dependsOn generate4In1Metadata
     dependsOn ':simulated:jar', ':offroad:jar', ':aeronautics:jar'
 
-    archiveFileName = "createfly-aeronautics-${mod_version}-2-fabric+mc${minecraft_version}.jar"
+    archiveFileName = "create-aeronautics-4in1-fabric-${minecraft_version}-${mod_version}.jar"
     destinationDirectory = layout.buildDirectory.dir('libs')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     preserveFileTimestamps = false
@@ -101,9 +101,4 @@ tasks.register('build4In1Jar', Jar) {
             rename { "${moduleName}.jar" }
         }
     }
-}
-
-// The 4in1 bundle is the default deliverable: a plain `gradlew build` must produce it.
-tasks.named('build') {
-    dependsOn 'build4In1Jar'
 }

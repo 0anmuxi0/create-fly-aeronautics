@@ -4,7 +4,6 @@ import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.client.api.goggles.IHaveHoveringInformation;
 import com.zurrtum.create.client.content.contraptions.IDisplayAssemblyExceptions;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.GeneratingKineticTooltipBehaviour;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.KineticTooltipBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.TooltipBehaviour;
 import com.zurrtum.create.content.contraptions.AssemblyException;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
@@ -60,12 +59,7 @@ public class LegacyKineticTooltipBehaviour extends TooltipBehaviour<KineticBlock
         return null;
     }
 
-    // extends KineticTooltipBehaviour (NOT GeneratingKineticTooltipBehaviour): the latter routes
-    // every delegate through Create's cyber-goggles mixin which hard-casts this.blockEntity to
-    // GeneratingKineticBlockEntity - any non-generating BE routed here (e.g. AugerShaft) crashes
-    // with ClassCastException on the goggle overlay. The plain kinetic variant carries the same
-    // addStressImpactStats hook without that cast.
-    private static final class DelegateTooltipBehaviour extends KineticTooltipBehaviour<KineticBlockEntity> {
+    private static final class DelegateTooltipBehaviour extends GeneratingKineticTooltipBehaviour<KineticBlockEntity> {
         private DelegateTooltipBehaviour(final KineticBlockEntity blockEntity) {
             super(blockEntity);
         }

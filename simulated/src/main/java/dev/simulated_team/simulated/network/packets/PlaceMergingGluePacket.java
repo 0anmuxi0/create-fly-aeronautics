@@ -2,8 +2,6 @@ package dev.simulated_team.simulated.network.packets;
 
 import net.minecraft.world.phys.Vec3;
 
-import com.zurrtum.create.AllSoundEvents;
-
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.simulated_team.simulated.Simulated;
@@ -84,29 +82,22 @@ public record PlaceMergingGluePacket(BlockPos parentPos, BlockPos childPos, Dire
             // available. Without a controlling glue the two placeholder blocks would sit
             // in the world for ten seconds doing nothing, so undo the placement.
             this.clearGlue(level, parentRelative, childRelative);
-            return;
         }
-
-        AllSoundEvents.SLIME_ADDED.play(level, null, parentRelative, 0.5f, 0.75f);
-        AllSoundEvents.SLIME_ADDED.play(level, null, childRelative, 0.5f, 0.75f);
     }
 
     private void clearGlue(final Level level, final BlockPos parentRelative, final BlockPos childRelative) {
-        // Only ever remove OUR placeholder glue. Either slot may legitimately contain a real
-        // block (e.g. the other sub-level's own block when the two contraptions stand face to
-        // face): addMergingGlue() bails out on those without ever placing anything, and this
-        // method used to unconditionally set both slots to air, wiping that real block - the
-        // "a slime block appeared and ate a block of my structure" report.
-        if (level.getBlockState(parentRelative).is(SimBlocks.MERGING_GLUE.get())) {
-            level.setBlockAndUpdate(parentRelative, Blocks.AIR.defaultBlockState());
-        }
-        if (level.getBlockState(childRelative).is(SimBlocks.MERGING_GLUE.get())) {
-            level.setBlockAndUpdate(childRelative, Blocks.AIR.defaultBlockState());
-        }
+        level.setBlockAndUpdate(parentRelative, Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(childRelative, Blocks.AIR.defaultBlockState());
     }
 
     private MergingGlueBlockEntity addMergingGlue(final Level level, final BlockPos placedPos, final BlockPos childPos, final Direction facing, final boolean controller, final float distance) {
-        // 1.21.1-parity: no canBeReplaced guard - the original overwrites unconditionally here.
+        // The client only predicts this when the spot is free, but the server has to check
+        // too: setBlockAndUpdate() happily overwrites a real block, and the placeholder
+        // glue would end up displacing whatever used to be here.
+        if (!level.getBlockState(placedPos).canBeReplaced()) {
+            return null;
+        }
+
         final BlockState newState = SimBlocks.MERGING_GLUE.getDefaultState();
 
         if (level.setBlockAndUpdate(placedPos, newState.setValue(MergingGlueBlock.FACING, facing))) {

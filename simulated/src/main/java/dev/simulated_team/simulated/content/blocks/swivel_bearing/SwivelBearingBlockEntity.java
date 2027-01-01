@@ -195,7 +195,7 @@ public class SwivelBearingBlockEntity extends LegacyKineticBlockEntity implement
             if (attached != null && this.getPlatePos() != null) {
                 final BlockState plateBlock = this.level.getBlockState(this.getPlatePos());
 
-                if (plateBlock.is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK.get())) {
+                if (plateBlock.is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK)) {
                     this.setTargetAngleFromCurrentOrientation(plateBlock, attached);
                 }
             }
@@ -527,7 +527,7 @@ public class SwivelBearingBlockEntity extends LegacyKineticBlockEntity implement
 
     private void checkPersistence(final UUID id) {
         if (this.getPlatePos() != null && SimLevelUtil.isAreaActuallyLoaded(this.getLevel(), this.getPlatePos(), 1)) {
-            if (!this.getLevel().getBlockState(this.getPlatePos()).is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK.get())) {
+            if (!this.getLevel().getBlockState(this.getPlatePos()).is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK)) {
                 return;
             }
         }
@@ -554,7 +554,7 @@ public class SwivelBearingBlockEntity extends LegacyKineticBlockEntity implement
             }
 
             final BlockState plateState = this.level.getBlockState(platePos);
-            if (!plateState.is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK.get())) return;
+            if (!plateState.is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK)) return;
 
             final Direction plateFacing = plateState.getValue(SwivelBearingPlateBlock.FACING);
             this.attachConstraints(plateSubLevel, JOMLConversion.toJOML(Vec3.atCenterOf(platePos.relative(plateFacing))));
@@ -563,7 +563,7 @@ public class SwivelBearingBlockEntity extends LegacyKineticBlockEntity implement
 
     public void associatePlateWithParent() {
         if (this.getPlatePos() != null) {
-            if (this.getLevel().getBlockState(this.getPlatePos()).is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK.get())) {
+            if (this.getLevel().getBlockState(this.getPlatePos()).is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK)) {
                 final SwivelBearingPlateBlockEntity plate = (SwivelBearingPlateBlockEntity) this.getLevel().getBlockEntity(this.getPlatePos());
                 plate.setParent(this);
             }
@@ -576,7 +576,7 @@ public class SwivelBearingBlockEntity extends LegacyKineticBlockEntity implement
         if (platePos == null) return;
         final BlockState plateState = this.level.getBlockState(platePos);
 
-        if (!plateState.is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK.get())) return;
+        if (!plateState.is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK)) return;
 
         final Vector3d anchorPos = JOMLConversion.toJOML(Vec3.atCenterOf(this.getBlockPos().relative(this.getBlockState().getValue(DirectionalKineticBlock.FACING))));
         final Vec3 facingVec = Vec3.atLowerCornerOf(this.getBlockState().getValue(DirectionalKineticBlock.FACING).getUnitVec3i());
@@ -722,7 +722,7 @@ public class SwivelBearingBlockEntity extends LegacyKineticBlockEntity implement
             final SubLevel subLevel = container.getSubLevel(this.subLevelID);
             if (this.subLevelID != null && subLevel == null) return;
 
-            if (this.getLevel().getBlockState(platePos).is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK.get())) {
+            if (this.getLevel().getBlockState(platePos).is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK)) {
                 SimBlocks.SWIVEL_BEARING_LINK_BLOCK.get().withBlockEntityDo(this.level, platePos, SwivelBearingPlateBlockEntity::beforeAssembly);
                 this.getLevel().setBlock(platePos, Blocks.AIR.defaultBlockState(), 2);
             }

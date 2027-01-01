@@ -10,17 +10,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(PonderUI.class)
 public class PonderUIMixin {
-    // 26.3: renderScene(GuiGraphicsExtractor, int, int, float, float) - the Window parameter is gone
+    // renderScene(GuiGraphicsExtractor, int, int, float, float) in the current Create.
     @Inject(method = "renderScene", at = @At("HEAD"))
-    protected void renderScene(GuiGraphicsExtractor graphics, int id, int index, float partialTicks,
-                               float uiTicks, CallbackInfo ci) {
+    protected void renderScene(GuiGraphicsExtractor graphics, int id, int index,
+                               float partialTicks, float uiTicks, CallbackInfo ci) {
         LevititeShaderManager.disableShader();
     }
 
-    // Ponder 场景画完立刻恢复，否则打开一次 Ponder 后本会话内 levitite 渲染永久消失
+    /** 与上面的 HEAD 注入配对，保证 levitite 状态不会残留 */
     @Inject(method = "renderScene", at = @At("RETURN"))
-    protected void renderSceneEnd(GuiGraphicsExtractor graphics, int id, int index, float partialTicks,
-                                  float uiTicks, CallbackInfo ci) {
+    protected void renderSceneEnd(GuiGraphicsExtractor graphics, int id, int index,
+                                  float partialTicks, float uiTicks, CallbackInfo ci) {
         LevititeShaderManager.enableShader();
     }
 }

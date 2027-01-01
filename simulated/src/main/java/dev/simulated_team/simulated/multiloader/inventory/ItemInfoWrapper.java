@@ -39,8 +39,8 @@ public record ItemInfoWrapper(Item type, DataComponentPatch patchMap) {
     public static @NotNull ItemStack generateFromInfo(final ItemInfoWrapper info) {
         final ItemStack newStack = info.type().getDefaultInstance();
         final DataComponentPatch.Builder builder = DataComponentPatch.builder();
-        // The 26.3 DataComponentPatch no longer exposes entrySet(); split() divides it into
-        // components written by this patch and components removed by this patch.
+        // 26.3 的 DataComponentPatch 不再暴露 entrySet()：split() 会把它拆成
+        // 「本补丁写入的组件」与「本补丁删除的组件」两部分。
         final DataComponentPatch.SplitResult split = info.patchMap().split();
         for (final DataComponentType<?> removed : split.removed()) {
             builder.remove(removed);

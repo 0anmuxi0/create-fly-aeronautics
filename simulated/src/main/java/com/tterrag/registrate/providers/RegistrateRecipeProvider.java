@@ -59,13 +59,14 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
- * Registrate's recipe callback facade on top of 26.2's datagen API.
+ * Registrate's recipe callback facade on top of 26.3's datagen API.
  * <p>
- * Fabric's {@link FabricRecipeProvider} hands
- * ({@link HolderLookup.Provider}, {@link RecipeOutput}) to
- * {@link #createRecipeProvider}. Registrate keeps its original
- * {@link RecipeOutput} callback type and forwards the actual writing to the inner {@link Delegate},
- * whose inherited {@code RecipeProvider#output} is the output Fabric passed in.
+ * 1.21.1 时代的 {@code RecipeProvider.Runner} 已被移除：Fabric 现在提供
+ * {@link FabricRecipeProvider}，由它构造两个 {@link BootstrapContext}
+ * （配方 + 进阶）并交给 {@link #createRecipeProvider}。Registrate 保持原有的
+ * {@link RecipeOutput} 回调类型，把实际写入转发给内层 {@link Delegate}——
+ * 后者继承的 {@code RecipeProvider#output} 正是把配方注册进
+ * {@code BootstrapContext<Recipe<?>>} 的桥接对象。
  */
 public class RegistrateRecipeProvider extends FabricRecipeProvider implements RegistrateProvider, RecipeOutput {
     private final AbstractRegistrate<?> owner;
@@ -81,16 +82,19 @@ public class RegistrateRecipeProvider extends FabricRecipeProvider implements Re
 
     @Override
     protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries,
-                                                  RecipeOutput recipeOutput) {
-        this.delegate = new Delegate(registries, recipeOutput);
+                                                  BootstrapContext<Recipe<?>> recipeContext,
+                                                  BootstrapContext<Advancement> advancementContext) {
+        this.delegate = new Delegate(registries, recipeContext, advancementContext);
         return this.delegate;
     }
 
     private final class Delegate extends RecipeProvider {
         private final HolderLookup.Provider registries;
 
-        private Delegate(HolderLookup.Provider registries, RecipeOutput recipeOutput) {
-            super(registries, recipeOutput);
+        private Delegate(HolderLookup.Provider registries,
+                         BootstrapContext<Recipe<?>> recipeContext,
+                         BootstrapContext<Advancement> advancementContext) {
+            super(recipeContext, advancementContext);
             this.registries = registries;
         }
 
@@ -107,17 +111,17 @@ public class RegistrateRecipeProvider extends FabricRecipeProvider implements Re
             return registries;
         }
 
-        /** {@link RecipeProvider#output} is protected and from another package; this is a controlled accessor. */
+        /** {@link RecipeProvider#output} 是 protected 且来自其他包，这里做一个受控出口。 */
         private RecipeOutput recipeOutput() {
             return this.output;
         }
     }
 
     /**
-     * In 26.3 {@link net.minecraft.data.recipes.RecipeOutput} extends Fabric's
-     * {@code FabricRecipeOutput} whose {@code getRecipeIdentifier} is public, while
-     * {@link FabricRecipeProvider}'s own implementation of the same name is still protected, so the visibility
-     * must be widened again here to implement that interface.
+     * 26.3 的 {@link net.minecraft.data.recipes.RecipeOutput} 继承了 Fabric 的
+     * {@code FabricRecipeOutput}，其 {@code getRecipeIdentifier} 是 public；而
+     * {@link FabricRecipeProvider} 自己的同名实现仍是 protected，因此这里必须
+     * 重新拓宽可见性才能实现该接口。
      */
     @Override
     public Identifier getRecipeIdentifier(final Identifier identifier) {
@@ -161,10 +165,15 @@ public class RegistrateRecipeProvider extends FabricRecipeProvider implements Re
         return output().advancement();
     }
 
-    /** 26.2: RecipeOutput requires an explicit declaration of whether root advancements are written (no BootstrapContextAccess extension). */
+    /** {@link RecipeOutput} 在 26.3 还继承了 {@link net.minecraft.data.worldgen.BootstrapContextAccess}。 */
     @Override
-    public void includeRootAdvancement() {
-        // Registrate's recipe callbacks never produce root advancements: they are managed separately by SimulatedAdvancement.
+    public <S> HolderGetter<S> lookup(ResourceKey<? extends Registry<? extends S>> registryKey) {
+        return output().lookup(registryKey);
+    }
+
+    @Override
+    public <S> Stream<Holder.Reference<S>> listContextElements(ResourceKey<? extends Registry<? extends S>> registryKey) {
+        return output().listContextElements(registryKey);
     }
 
     @Override
@@ -238,8 +247,8 @@ public class RegistrateRecipeProvider extends FabricRecipeProvider implements Re
             DataIngredient source, RecipeCategory category, Supplier<? extends T> result,
             float experience, int cookingTime, String typeName, RecipeSerializer<S> serializer,
             AbstractCookingRecipe.Factory<S> factory) {
-        // In 26.3 SimpleCookingRecipeBuilder no longer takes a RecipeSerializer (the serializer is derived from the Factory) and
-        // instead requires an explicit CookingBookCategory for the recipe book; the serializer still derives the recipe id suffix.
+        // 26.3：SimpleCookingRecipeBuilder 不再接收 RecipeSerializer（序列化器由 Factory 推导），
+        // 改为要求显式声明写入配方书的 CookingBookCategory；serializer 仍用于推导配方 id 后缀。
         SimpleCookingRecipeBuilder.generic(source.toVanilla(this), category,
                         cookingBookCategory(category), result.get(), experience, cookingTime, factory)
                 .unlockedBy("has_" + safeName(source), source.getCriterion(this))

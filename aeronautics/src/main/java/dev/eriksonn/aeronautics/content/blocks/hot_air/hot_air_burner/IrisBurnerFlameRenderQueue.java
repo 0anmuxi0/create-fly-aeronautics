@@ -1,18 +1,18 @@
 package dev.eriksonn.aeronautics.content.blocks.hot_air.hot_air_burner;
 
 import com.mojang.blaze3d.ProjectionType;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.eriksonn.aeronautics.index.client.AeroRenderTypes;
 import dev.simulated_team.simulated.content.physics_staff.OptionalShaderMods;
-import net.minecraft.client.renderer.SubmitNodeStorage;
-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.mojang.blaze3d.vertex.PoseStack;
 
 /**
  * Draws burner flames after Iris has composited the shader-pack frame.
@@ -29,6 +29,7 @@ public final class IrisBurnerFlameRenderQueue {
     private static boolean collectingWorldFrame;
     private static GpuBufferSlice worldProjection;
     private static ProjectionType worldProjectionType;
+    private static GpuBufferSlice worldFog;
 
     private IrisBurnerFlameRenderQueue() {
     }
@@ -38,6 +39,11 @@ public final class IrisBurnerFlameRenderQueue {
         collectingWorldFrame = OptionalShaderMods.isShaderPackActive();
         worldProjection = null;
         worldProjectionType = null;
+        worldFog = null;
+    }
+
+    public static boolean isCollectingWorldFrame() {
+        return collectingWorldFrame;
     }
 
     public static boolean enqueue(final Matrix4f matrix, final float animationPhase,
@@ -49,9 +55,7 @@ public final class IrisBurnerFlameRenderQueue {
         if (worldProjection == null) {
             worldProjection = RenderSystem.getProjectionMatrixBuffer();
             worldProjectionType = RenderSystem.getProjectionType();
-            if (worldProjection == null) {
-                return false;
-            }
+            worldFog = RenderSystem.getShaderFog();
         }
 
         // Block-entity poses do not contain the camera model-view transform.
@@ -72,25 +76,37 @@ public final class IrisBurnerFlameRenderQueue {
         collectingWorldFrame = false;
     }
 
-    public static void drawAfterShaderComposite(final FeatureRenderDispatcher dispatcher,
-                                                final GpuBufferSlice fog) {
-        if (QUEUED_FLAMES.isEmpty()) {
-            return;
-        }
+    public static void drawAfterShaderComposite(final SubmitNodeCollector buffer) {
         final Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
         final GpuBufferSlice previousProjection =
                 RenderSystem.getProjectionMatrixBuffer();
         final ProjectionType previousProjectionType =
                 RenderSystem.getProjectionType();
         final GpuBufferSlice previousFog = RenderSystem.getShaderFog();
-        modelViewStack.pushMatrix();
+        boolean modelViewPushed = false;
 
         try {
-            modelViewStack.identity();
-            RenderSystem.setProjectionMatrix(worldProjection, worldProjectionType);
-            RenderSystem.setShaderFog(fog);
+            if (!OptionalShaderMods.isShaderPackActive()
+                    || QUEUED_FLAMES.isEmpty()) {
+                return;
+            }
 
-            final SubmitNodeStorage buffer = new SubmitNodeStorage();
+            modelViewStack.pushMatrix();
+            modelViewPushed = true;
+            modelViewStack.identity();
+            if (worldProjection != null && worldProjectionType != null) {
+                RenderSystem.setProjectionMatrix(
+                        worldProjection,
+                        worldProjectionType
+                );
+            }
+            if (worldFog != null) {
+                RenderSystem.setShaderFog(worldFog);
+            }
+
+            // 26.3 没有 MultiBufferSource/endBatch：这些火焰几何改成本帧的
+            // 普通 submit 节点，由 LevelRenderer 的 SubmitNodeStorage 统一排期，
+            // 与 simulated 的 IrisLaserRenderQueue 采用同一套机制。
             final PoseStack identity = new PoseStack();
             for (final QueuedFlame flame : QUEUED_FLAMES) {
                 final Matrix4f matrix = flame.matrix;
@@ -104,15 +120,24 @@ public final class IrisBurnerFlameRenderQueue {
                                 flame.palette
                         ));
             }
-            dispatcher.renderAllFeatures(buffer);
         } finally {
-            modelViewStack.popMatrix();
-            RenderSystem.setProjectionMatrix(previousProjection, previousProjectionType);
-            RenderSystem.setShaderFog(previousFog);
+            if (modelViewPushed) {
+                modelViewStack.popMatrix();
+            }
+            if (previousProjection != null && previousProjectionType != null) {
+                RenderSystem.setProjectionMatrix(
+                        previousProjection,
+                        previousProjectionType
+                );
+            }
+            if (previousFog != null) {
+                RenderSystem.setShaderFog(previousFog);
+            }
             QUEUED_FLAMES.clear();
             collectingWorldFrame = false;
             worldProjection = null;
             worldProjectionType = null;
+            worldFog = null;
         }
     }
 

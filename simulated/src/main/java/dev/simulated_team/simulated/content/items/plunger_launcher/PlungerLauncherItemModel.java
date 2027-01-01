@@ -1,9 +1,8 @@
 package dev.simulated_team.simulated.content.items.plunger_launcher;
 
-import java.util.List;
 import org.joml.Matrix4fc;
 
-import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.geometry.ItemQuads;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
@@ -164,10 +163,10 @@ public final class PlungerLauncherItemModel implements ItemModel, SpecialModelRe
         final LayerRenderState layer = state.newLayer();
         layer.setExtents(part.extents());
         item.properties().applyToLayer(layer, displayContext);
-        part.quads().forEach(layer.prepareQuadList()::add);
+        layer.setQuads(ItemQuads.split(part.quads()));
         layer.setFoilType(foil);
         layer.setupSpecialModel(this,
-                new RenderData(layer, part.quads(), displayContext, foil,
+                new RenderData(layer, ItemQuads.split(part.quads()), displayContext, foil,
                         transform, centerQuads, captureFocus, partialTicks, focusOwner));
     }
 
@@ -231,7 +230,7 @@ public final class PlungerLauncherItemModel implements ItemModel, SpecialModelRe
 
     public record RenderData(
             LayerRenderState layer,
-            List<BakedQuad> quads,
+            ItemQuads quads,
             ItemDisplayContext displayContext,
             ItemStackRenderState.FoilType foil,
             Consumer<PoseStack> transform,

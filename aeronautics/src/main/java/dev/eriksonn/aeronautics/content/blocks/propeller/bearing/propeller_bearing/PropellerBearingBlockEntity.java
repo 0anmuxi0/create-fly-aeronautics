@@ -454,9 +454,8 @@ public class PropellerBearingBlockEntity extends MechanicalBearingBlockEntity im
                     this.totalSailPower += sailPower;
                     currentPos = currentPos.offset(direction.multiply(-offset));
                     final int radius = currentPos.getX() * currentPos.getX() + currentPos.getY() * currentPos.getY() + currentPos.getZ() * currentPos.getZ();
-                    // 26.3 no longer has net.minecraft.util.Tuple; Pair is immutable,
-                    // so rebuild from min/max and put it back - semantically identical to
-                    // the old setA/setB.
+                    // 26.3 没有 net.minecraft.util.Tuple 了；Pair 是不可变的，
+                    // 所以直接用 min/max 重建后写回，语义与原来的 setA/setB 一致。
                     final Pair<Integer, Integer> existing = layerHashMap.get(offset);
                     if (existing == null) {
                         layerHashMap.put(offset, Pair.of(radius, radius));

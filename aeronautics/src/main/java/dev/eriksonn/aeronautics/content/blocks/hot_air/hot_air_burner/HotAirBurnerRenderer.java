@@ -7,6 +7,7 @@ import dev.eriksonn.aeronautics.index.AeroPartialModels;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.simulated_team.simulated.compat.create.SmartBlockEntityRenderer;
+import dev.simulated_team.simulated.content.physics_staff.OptionalShaderMods;
 import dev.simulated_team.simulated.util.SimColors;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
@@ -78,7 +79,7 @@ public class HotAirBurnerRenderer extends SmartBlockEntityRenderer<HotAirBurnerB
         ) / FLAME_ANIMATION_PERIOD;
 
         ms.translate(1.0F, 0.0F, 0.0F);
-        ms.mulPose(Axis.YP.rotation((float) (-angle + Math.PI * 0.5F)));
+        ms.rotate(Axis.YP.rotation((float) (-angle + Math.PI * 0.5F)));
         ms.translate(-1.0F, 0.0F, 0.0F);
         renderFlameOrEnqueue(
                 ms.last().pose(),
@@ -104,13 +105,21 @@ public class HotAirBurnerRenderer extends SmartBlockEntityRenderer<HotAirBurnerB
             final float intensity,
             final float palette
     ) {
-        // Only defer world geometry when the shader pack is active.
-        if (IrisBurnerFlameRenderQueue.enqueue(pose, animationPhase, intensity, palette)) {
+        // 26.3 的帧图不再提供立即模式的顶点缓冲（MultiBufferSource 已删除），
+        // Veil 的 layer 发现/回放也随 Veil 一起移除，因此只剩「入队给 Iris 合成
+        // 之后再画」与「直接作为本帧的 submit 节点」两条真实路径。
+        if (OptionalShaderMods.isShaderPackActive()
+                && IrisBurnerFlameRenderQueue.isCollectingWorldFrame()
+                && IrisBurnerFlameRenderQueue.enqueue(
+                        pose,
+                        animationPhase,
+                        intensity,
+                        palette
+                )) {
             return;
         }
 
-        // The caller pops its pose afterwards, while submit nodes are replayed later, so
-        // copy the matrix first.
+        // 调用方之后会 popPose，而 submit 节点是稍后才回放的，所以先拷一份矩阵。
         final Matrix4f flameMatrix = new Matrix4f(pose);
         buffer.submitCustomGeometry(new PoseStack(), AeroRenderTypes.burnerFlame(),
                 (vertexPose, consumer) -> renderFlame(

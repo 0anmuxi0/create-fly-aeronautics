@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.simulated_team.simulated.compat.create.KineticBlockEntityRenderer;
-import dev.simulated_team.simulated.compat.create.SableSubLevelCompat;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import dev.simulated_team.simulated.index.SimPartialModels;
@@ -28,11 +27,7 @@ public class AugerShaftRenderer extends KineticBlockEntityRenderer<AugerShaftBlo
                               final int light, final int overlay) {
         final BlockState state = this.getRenderedBlockState(be);
 
-        // See SableSubLevelCompat: the rotating-shaft branch must also run for sub-level
-        // BEs; their owner level is the parent world, so the supportsVisualization check
-        // alone would skip them while the Flywheel visual is invisible on the structure.
-        if (isRenderingInSubLevel() || !VisualizationManager.supportsVisualization(be.getLevel())
-                || SableSubLevelCompat.isInSubLevel(be)) {
+        if (isRenderingInSubLevel() || !VisualizationManager.supportsVisualization(be.getLevel())) {
             final RenderType type = RenderTypes.solidMovingBlock();
             renderRotatingBuffer(be, this.getRotatedModel(be, state), ms, buffer, light);
         }

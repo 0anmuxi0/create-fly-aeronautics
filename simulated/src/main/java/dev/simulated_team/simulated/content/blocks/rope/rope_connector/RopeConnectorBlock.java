@@ -21,7 +21,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,14 +29,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class RopeConnectorBlock extends AbstractDirectionalAxisBlock implements IBE<RopeConnectorBlockEntity>, RopeHolderBlock<RopeConnectorBlockEntity>, BlockSubLevelAssemblyListener, BlockSubLevelCollisionShape {
-
-    // 26.2 backport: the Block base class requires an explicit codec() (auto-handled by the registration framework from 26.3 on).
-    public static final com.mojang.serialization.MapCodec<RopeConnectorBlock> CODEC = net.minecraft.world.level.block.state.BlockBehaviour.simpleCodec(RopeConnectorBlock::new);
-
-    @Override
-    protected com.mojang.serialization.MapCodec<? extends DirectionalBlock> codec() {
-        return CODEC;
-    }
     private static final DirectionalAxisShaper SHAPE = DirectionalAxisShaper.make(SimBlockShapes.ROPE_CONNECTOR);
     private static final DirectionalAxisShaper PHYSICS_COLLIDER = DirectionalAxisShaper.make(SimBlockShapes.ROPE_CONNECTOR_COLLIDER);
 

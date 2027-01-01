@@ -112,7 +112,7 @@ public class LaunchedPlungerEntityRenderer extends EntityRenderer<LaunchedPlunge
             perpendicularNormal = clientPos.transformNormal(perpendicularNormal);
 
             final Quaterniondc quaterniondc = clientPos.orientation();
-            poseStack.mulPose(new Quaternionf(quaterniondc.x(), quaterniondc.y(), quaterniondc.z(), quaterniondc.w()).conjugate());
+            poseStack.rotate(new Quaternionf(quaterniondc.x(), quaterniondc.y(), quaterniondc.z(), quaterniondc.w()).conjugate());
         }
 
         final SubLevel oldSubLevel = Sable.HELPER.getContainingClient(oldPos);
@@ -208,11 +208,10 @@ public class LaunchedPlungerEntityRenderer extends EntityRenderer<LaunchedPlunge
         //render launched plunger and spool
         poseStack.pushPose();
         if (entity.isPlunged()) {
-            // 26.2: Create TransformStack.mulPose only accepts Matrix4fc; quaternions go through the vanilla PoseStack.
-            poseStack.mulPose(dir.getRotation());
+            stack.rotate(dir.getRotation());
         } else {
-            poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(pt, entity.yRotO, entity.getYRot() - 90.0F)));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(pt, entity.xRotO, entity.getXRot())));
+            poseStack.rotateDegrees(Axis.YP, Mth.lerp(pt, entity.yRotO, entity.getYRot() - 90.0F));
+            poseStack.rotateDegrees(Axis.ZP, Mth.lerp(pt, entity.xRotO, entity.getXRot()));
             stack.rotateZDegrees(90f);
         }
         stack.rotateXDegrees(-90);
@@ -406,9 +405,8 @@ public class LaunchedPlungerEntityRenderer extends EntityRenderer<LaunchedPlunge
         return Identifier.withDefaultNamespace("missing");
     }
 
-    // 26.2: shouldRender takes five args (no partialTick); the always-render semantics live in the parent override.
     @Override
-    public boolean shouldRender(final LaunchedPlungerEntity entity, final Frustum frustum, final double d, final double e, final double f) {
+    public boolean shouldRender(final LaunchedPlungerEntity entity, final Frustum frustum, final double d, final double e, final double f, final float partialTick) {
         return true;
     }
 }

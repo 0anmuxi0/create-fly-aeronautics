@@ -60,7 +60,7 @@ public enum SimKeys {
 
 	public boolean isPressed() {
 		if (!this.modifiable)
-			return InputConstants.isKeyDown(net.minecraft.client.Minecraft.getInstance().getWindow(), this.key);
+			return InputConstants.isKeyDown(this.key);
 		return this.keybind != null && this.keybind.isDown();
 	}
 

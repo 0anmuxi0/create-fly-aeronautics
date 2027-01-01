@@ -16,18 +16,18 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Platform shadow offset and fade.
+ * 平台阴影的位移与淡出。
  *
- * <p>26.3 changes:
+ * <p>26.3 的变化：
  * <ul>
- *   <li>{@code SceneRenderer.renderScene} is now
+ *   <li>{@code SceneRenderer.renderScene} 现在是
  *       {@code (Minecraft, SubmitNodeCollector, PoseStack, PonderScene, float, int, int, double, LerpedFloat)}，
- *       the injection handler must declare parameters matching that signature;</li>
- *   <li>{@code UIRenderHelper.flipForGuiRender} no longer exists; the shadow is now composed of
- *       {@code pushPose(); scale(1, -1, 1); translate(...)},
- *       with the offset injection on {@code PoseStack.scale(FFF)} (still before the Y flip);</li>
- *   <li>the {@code 0x66000000} constant moved to {@code SceneRenderer$ShadowRenderState.addBlackVertex},
- *       handled by {@link PonderShadowRenderStateMixin}; this mixin only computes and stores the fade factor.</li>
+ *       注入点 handler 必须按这个签名声明参数；</li>
+ *   <li>{@code UIRenderHelper.flipForGuiRender} 已不存在，阴影改由
+ *       {@code pushPose(); scale(1, -1, 1); translate(...)} 组成，
+ *       位移注入改挂在 {@code PoseStack$Pose.scale(FFF)} 上（仍然在 Y 翻转之前）；</li>
+ *   <li>{@code 0x66000000} 常量搬到了 {@code SceneRenderer$ShadowRenderState.addBlackVertex}，
+ *       由 {@link PonderShadowRenderStateMixin} 处理，这里只负责把淡出系数算好存起来。</li>
  * </ul>
  */
 @Mixin(SceneRenderer.class)
@@ -49,7 +49,7 @@ public class PonderUIMixin {
     }
 
     @Inject(method = "renderScene", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/vertex/PoseStack;scale(FFF)V", ordinal = 0))
+            target = "Lcom/mojang/blaze3d/vertex/PoseStack$Pose;scale(FFF)V", ordinal = 0))
     private static void simulated$shadowTranslate(final Minecraft minecraft, final SubmitNodeCollector collector,
                                                   final PoseStack poseStack, final PonderScene scene,
                                                   final float partialTicks, final int width, final int height,
@@ -59,4 +59,5 @@ public class PonderUIMixin {
         final Vec3 offset = ((PonderSceneExtension) scene).simulated$getShadowOffset(partialTicks);
         poseStack.translate(offset);
     }
+
 }

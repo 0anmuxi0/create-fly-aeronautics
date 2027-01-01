@@ -32,9 +32,9 @@ public class RegistrateBlockstateProvider extends BlockStateProvider implements 
     }
 
     /**
-     * In 26.3 chunk layers derive from the model texture's transparency ({@code FaceBakery#computeMaterialTransparency}).
-     * When {@link com.tterrag.registrate.builders.BlockBuilder#addLayer} requests a translucent layer,
-     * the default {@code cube_all} model is generated with {@code force_translucent}.
+     * 26.3 中区块渲染层由模型纹理的透明度推导（{@code FaceBakery#computeMaterialTransparency}）。
+     * 当 {@link com.tterrag.registrate.builders.BlockBuilder#addLayer} 请求了半透明渲染层时，
+     * 这里把默认的 {@code cube_all} 模型生成为带 {@code force_translucent} 的版本。
      */
     @Override
     public void simpleBlock(final Block block) {

@@ -4,7 +4,6 @@ import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.content.kinetics.belt.BeltBlockEntity;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
-import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.simulated_team.simulated.content.physics_staff.PhysicsStaffServerHandler;

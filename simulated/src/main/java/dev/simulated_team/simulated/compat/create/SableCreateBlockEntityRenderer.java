@@ -1,9 +1,8 @@
 package dev.simulated_team.simulated.compat.create;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.zurrtum.create.client.content.kinetics.fan.EncasedFanRenderer;
-import com.zurrtum.create.content.kinetics.belt.BeltBlockEntity;
 import com.zurrtum.create.client.content.processing.burner.BlazeBurnerRenderer;
+import com.zurrtum.create.content.kinetics.belt.BeltBlockEntity;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
@@ -31,8 +30,6 @@ import org.joml.Quaternionf;
  * renderer submits now reaches Sable's pass untouched.</p>
  */
 public final class SableCreateBlockEntityRenderer {
-    private static int sableDiagCount;
-
     private SableCreateBlockEntityRenderer() {
     }
 
@@ -46,13 +43,6 @@ public final class SableCreateBlockEntityRenderer {
     ) {
         if (!(Sable.HELPER.getContaining(blockEntity)
                 instanceof final ClientSubLevel subLevel)) {
-            if (sableDiagCount++ < 12) {
-                dev.simulated_team.simulated.Simulated.LOGGER.info(
-                        "[sable-ber] {} skipped: Sable.HELPER.getContaining(be) = {} (level={})",
-                        blockEntity.getClass().getSimpleName(),
-                        Sable.HELPER.getContaining(blockEntity),
-                        blockEntity.getLevel());
-            }
             return;
         }
 

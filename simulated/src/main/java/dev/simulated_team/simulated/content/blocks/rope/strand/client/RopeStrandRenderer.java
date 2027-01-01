@@ -1,6 +1,5 @@
 package dev.simulated_team.simulated.content.blocks.rope.strand.client;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.util.LightCoordsUtil;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -89,7 +88,7 @@ public class RopeStrandRenderer {
 
                 ps.pushPose();
                 ps.translate(renderPos.x - (ownerPos.getX()), renderPos.y - (ownerPos.getY()), renderPos.z - (ownerPos.getZ()));
-                ps.mulPose(orientation);
+                ps.rotate(orientation);
                 ps.translate(-0.5, -0.5, -0.5);
                 final BlockPos pos = BlockPos.containing(globalRenderPos.x, globalRenderPos.y, globalRenderPos.z);
                 final int worldLight = LightCoordsUtil.getLightCoords(level, pos);
@@ -156,15 +155,11 @@ public class RopeStrandRenderer {
 
                 linesVB.addVertex(pose, (float) previousCorner.x, (float) previousCorner.y, (float) previousCorner.z)
                         .setColor(0f, 0f, 0f, .4f)
-                        .setNormal(linePose, (float) cornerDiff.x, (float) cornerDiff.y, (float) cornerDiff.z)
-                        // 26.2's LINES vertex format carries a per-vertex LineWidth element (rendertype_lines.vsh);
-                        // without it BufferBuilder throws Missing elements in vertex.
-                        .setLineWidth(Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth);
+                        .setNormal(linePose, (float) cornerDiff.x, (float) cornerDiff.y, (float) cornerDiff.z);
 
                 linesVB.addVertex(pose, (float) currentCorner.x, (float) currentCorner.y, (float) currentCorner.z)
                         .setColor(0f, 0f, 0f, .4f)
-                        .setNormal(linePose, (float) cornerDiff.x, (float) cornerDiff.y, (float) cornerDiff.z)
-                        .setLineWidth(Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth);
+                        .setNormal(linePose, (float) cornerDiff.x, (float) cornerDiff.y, (float) cornerDiff.z);
             }
         }
         });

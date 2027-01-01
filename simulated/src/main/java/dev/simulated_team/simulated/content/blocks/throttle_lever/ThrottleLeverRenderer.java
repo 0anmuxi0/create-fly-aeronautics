@@ -6,7 +6,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.zurrtum.create.content.redstone.analogLever.AnalogLeverBlock;
 import dev.simulated_team.simulated.compat.create.SafeBlockEntityRenderer;
-import dev.simulated_team.simulated.compat.create.SableSubLevelCompat;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
 import com.zurrtum.create.client.flywheel.lib.transform.PoseTransformStack;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
@@ -67,11 +66,7 @@ public class ThrottleLeverRenderer extends SafeBlockEntityRenderer<ThrottleLever
             angle = -angle;
         }
 
-        // See SableSubLevelCompat: the dynamic-parts branch must also run for sub-level
-        // BEs; their owner level is the parent world, so the supportsVisualization check
-        // alone would skip them while the Flywheel visual is invisible on the structure.
-        if (isRenderingInSubLevel() || !VisualizationManager.supportsVisualization(be.getLevel())
-                || SableSubLevelCompat.isInSubLevel(be)) {
+        if (isRenderingInSubLevel() || !VisualizationManager.supportsVisualization(be.getLevel())) {
 
             final SuperByteBuffer handle = CachedBuffers.partial(SimPartialModels.THROTTLE_LEVER_HANDLE, leverState);
             final SuperByteBuffer button = CachedBuffers.partial(SimPartialModels.THROTTLE_LEVER_BUTTON, leverState);

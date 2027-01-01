@@ -31,25 +31,22 @@ public final class AeronauticsDataGenerator implements DataGeneratorEntrypoint {
             ResourceKey.create(Registries.JUKEBOX_SONG, Aeronautics.path("cloud_skipper"));
 
     /**
-     * jukebox_song is a datapack-driven dynamic registry: at runtime it is read from
-     * {@code data/aeronautics/jukebox_song/cloud_skipper.json}, and datagen has no
-     * datapack. The default components of {@code music_disc_cloud_skipper} must still
-     * resolve this holder, otherwise DataComponentInitializers throws
-     * {@code Missing element aeronautics:cloud_skipper}.
+     * jukebox_song 是 datapack 动态注册表：运行时从
+     * {@code data/aeronautics/jukebox_song/cloud_skipper.json} 读，datagen 里没有 datapack，
+     * 而 {@code music_disc_cloud_skipper} 的默认组件又必须解析这个 holder，否则
+     * DataComponentInitializers 会抛 {@code Missing element aeronautics:cloud_skipper}。
      *
-     * <p>{@link DataGeneratorEntrypoint#buildReloadableRegistry} cannot be used here:
-     * Fabric pre-populates jukebox_song with a stub, and a later {@code add} collides
-     * with {@code Multiple entries with same key}. So we merge our own registry on top
-     * of Fabric's provider.</p>
+     * <p>不能用 {@link DataGeneratorEntrypoint#buildReloadableRegistry}：Fabric 会先给
+     * jukebox_song 塞一个 stub，再 {@code add} 就会撞 {@code Multiple entries with same key}。
+     * 所以自己在 Fabric 的 provider 之上合并出一份注册表。
      *
-     * <p>Fields must stay in sync with that JSON.</p>
+     * <p>字段必须与那个 JSON 保持一致。
      */
     private static HolderLookup.Provider withCloudSkipperSong(final HolderLookup.Provider base) {
         final MappedRegistry<JukeboxSong> songs = new MappedRegistry<>(Registries.JUKEBOX_SONG, Lifecycle.stable());
 
-        // The base provider already contains vanilla's datapack songs (minecraft:13 etc.);
-        // they must be carried over, otherwise vanilla discs fail to resolve their
-        // jukebox_playable component.
+        // 基础 provider 里已经放了 vanilla 的 datapack 歌曲（minecraft:13 等），必须一起搬过来，
+        // 否则 vanilla 唱片的 jukebox_playable 组件会解析失败。
         base.lookup(Registries.JUKEBOX_SONG).ifPresent(lookup -> lookup.listElements()
                 .forEach(holder -> songs.register(holder.key(), holder.value(), RegistrationInfo.BUILT_IN)));
 
@@ -78,9 +75,8 @@ public final class AeronauticsDataGenerator implements DataGeneratorEntrypoint {
         final Identifier discSound = AeroSoundEvents.MUSIC_DISC_CLOUD_SKIPPER.id();
         final SoundEvent discSoundEvent = BuiltInRegistries.SOUND_EVENT
                 .getOptional(ResourceKey.create(Registries.SOUND_EVENT, discSound))
-                // Sound events are normally registered during mod init; if the
-                // RegistrationProvider has not committed yet, build an equivalent
-                // SoundEvent in place - this holder is only resolved once inside datagen.
+                // 声音事件通常在 mod init 时就注册好了；万一 RegistrationProvider 还没提交，
+                // 就地造一个等价的 SoundEvent——这个 holder 只在 datagen 里被解析一次。
                 .orElseGet(() -> SoundEvent.createVariableRangeEvent(discSound));
 
         return new JukeboxSong(
@@ -92,17 +88,15 @@ public final class AeronauticsDataGenerator implements DataGeneratorEntrypoint {
 
     @Override
     public void onInitializeDataGenerator(final FabricDataGenerator generator) {
-        // 26.3 moved default data components of elements from Item construction time to
-        // DataComponentInitializers; PendingComponents#apply for all holders runs only
-        // when ReloadableServerResources loads. Fabric datagen runs before that, so mod
-        // item holders have no bound components yet and any
-        // new ItemStack(modItem) throws "Components not bound yet" - bind them manually once.
+        // 26.3 把元素的默认数据组件从 Item 构造期挪到了 DataComponentInitializers，
+        // 只有 ReloadableServerResources 加载时才会对全部 holder 执行 PendingComponents#apply。
+        // Fabric 的 datagen 在那之前运行，此时模组物品的 holder 还没有绑定组件，
+        // 任何 new ItemStack(模组物品) 都会抛 "Components not bound yet"，所以先手动绑定一次。
         BuiltInRegistries.DATA_COMPONENT_INITIALIZERS
                 .build(withCloudSkipperSong(generator.getRegistries().join()))
                 .forEach(DataComponentInitializers.PendingComponents::apply);
 
-        // Must be registered before setupDatagen, otherwise the already-constructed root
-        // generator throws.
+        // 必须在 setupDatagen 之前注册，否则 root generator 已构造会直接抛异常。
         AeroTags.addGenerators();
 
         final FabricDataGenerator.Pack pack = generator.createPack();

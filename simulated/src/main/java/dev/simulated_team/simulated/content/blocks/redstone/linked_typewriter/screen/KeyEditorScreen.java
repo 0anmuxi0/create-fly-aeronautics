@@ -198,7 +198,7 @@ public class KeyEditorScreen {
             final int y = this.currentY(index);
             KEY_ENTRY.render(graphics, x, y);
 
-            final Component keyName = InputConstants.Type.KEYSYM
+            final Component keyName = InputConstants.Type.KEYBOARD
                     .getOrCreate(this.entry.glfwKeyCode)
                     .getDisplayName();
             graphics.text(

@@ -34,7 +34,7 @@ import java.util.function.UnaryOperator;
 // i pretty much yoinked everything from Create's advancement/trigger stuff
 // the only notable difference is it's not hardcoded to simulated, and addons *should* be able to use it
 public class SimulatedAdvancement {
-    static final String SECRET_SUFFIX = "\n§7(Hidden Advancement)";
+    static final String SECRET_SUFFIX = "\n鎼?(Hidden Advancement)";
 
     private SimpleSimulatedTrigger builtinTrigger;
     private SimulatedAdvancement parent;
@@ -127,17 +127,23 @@ public class SimulatedAdvancement {
         for (int index = 0; index < this.configuration.criteria.size(); index++) {
             builder.addCriterion(String.valueOf(index), this.configuration.criteria.get(index).get());
         }
-        // 26.3: icons use ItemStackTemplate and backgrounds are only declarable on the root advancement (rootDisplay),
-        // and the Builder no longer takes a Consumer - build() returns the AdvancementHolder directly.
+        // 26.3：图标改为 ItemStackTemplate，背景只允许在根进阶上声明（rootDisplay），
+        // 且 Builder 不再接收 Consumer，而是 build() 直接产出 AdvancementHolder。
         final ItemStackTemplate icon = ItemStackTemplate.fromStack(this.configuration.icon.get());
         final Component title = Component.translatable(this.titleKey());
         final Component description = Component.translatable(this.descriptionKey())
                 .withStyle(s -> s.withColor(SimColors.ADVANCABLE_GOLD));
-        // 26.2: no rootDisplay; the background is passed through the eight-arg display (only root advancements get one)
-        builder.display(icon, title, description, id.equals("root") ? this.background : null,
-                this.configuration.type.advancementType,
-                this.configuration.type.toast, this.configuration.type.announce,
-                this.configuration.type.hide);
+        if (id.equals("root")) {
+            builder.rootDisplay(icon, title, description, this.background,
+                    this.configuration.type.advancementType,
+                    this.configuration.type.toast, this.configuration.type.announce,
+                    this.configuration.type.hide);
+        } else {
+            builder.display(icon, title, description,
+                    this.configuration.type.advancementType,
+                    this.configuration.type.toast, this.configuration.type.announce,
+                    this.configuration.type.hide);
+        }
         if (this.parent != null)
             builder.parent(this.parent.datagenResult);
 
@@ -227,7 +233,7 @@ public class SimulatedAdvancement {
         }
 
         public Builder whenBlockPlaced(final Block block) {
-            return this.externalTrigger(ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(block));
+            return this.externalTrigger(ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(BuiltInRegistries.BLOCK, block));
         }
 
         public Builder whenIconCollected() {
@@ -239,7 +245,7 @@ public class SimulatedAdvancement {
             return this.deferredExternalTrigger(() -> {
                 Item item = this.icon.get().getItem();
                 if (item instanceof final BlockItem blockItem) {
-                    return ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(blockItem.getBlock());
+                    return ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(BuiltInRegistries.BLOCK, blockItem.getBlock());
                 }
                 return InventoryChangeTrigger.TriggerInstance.hasItems(item);
             });

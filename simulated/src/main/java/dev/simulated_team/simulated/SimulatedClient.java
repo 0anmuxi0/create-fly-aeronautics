@@ -259,12 +259,7 @@ public class SimulatedClient {
                                     (dev.simulated_team.simulated.content.blocks.redstone.redstone_inductor.RedstoneInductorBlockEntity) be,
                                     partialTick, poseStack, collector, light, overlay));
         } catch (final ReflectiveOperationException e) {
-            // Sable 26.2 (3.0.0) has no api.client.SubLevelBlockEntityRenderRegistry; the
-            // immediate hook is unavailable there and the vanilla sub-level BER pipeline
-            // (LevelExtractorMixin + per-renderer sub-level guards) covers rendering instead.
-            // Surface this at info level instead of silently swallowing it in debug.
-            Simulated.LOGGER.info("Sable immediate block-entity renderer hook is unavailable; " +
-                    "using the 26.2 vanilla sub-level BER pipeline", e);
+            Simulated.LOGGER.debug("Sable immediate block-entity renderer hook is unavailable", e);
         }
     }
 
@@ -353,11 +348,6 @@ public class SimulatedClient {
 
     private static void registerBlockEntityBehaviours() {
         AllBlockEntityBehaviours.add(SimBlockEntityTypes.MODULATING_LINKED_RECEIVER.get(), LinkBehaviour::new);
-        // DirectionalLinkedReceiverBlockEntity extends AbstractLinkedReceiverBlockEntity and likewise relies on
-        // LinkBehaviour for the frequency-slot ValueBox rendering (LinkRenderer.tick) and click filtering
-        // (LinkHandler.onBlockActivated); without it both paths early-return at behaviour == null,
-        // showing up as "slot not rendered, not clickable".
-        AllBlockEntityBehaviours.add(SimBlockEntityTypes.DIRECTIONAL_LINKED_RECEIVER.get(), LinkBehaviour::new);
         AllBlockEntityBehaviours.add(SimBlockEntityTypes.SIMPLE_BE.get(), LegacyKineticTooltipBehaviour::new, KineticAudioBehaviour::new);
         AllBlockEntityBehaviours.add(SimBlockEntityTypes.TORSION_SPRING.get(), LegacyKineticTooltipBehaviour::new, KineticAudioBehaviour::new, LegacyScrollValueClientBehaviour::new);
         AllBlockEntityBehaviours.add(SimBlockEntityTypes.ROPE_WINCH.get(), LegacyKineticTooltipBehaviour::new, KineticAudioBehaviour::new);
@@ -392,8 +382,7 @@ public class SimulatedClient {
         SimpleBlockEntityVisualizer.builder(SimBlockEntityTypes.MODULATING_LINKED_RECEIVER.get()).factory(ModulatingLinkVisual::new).apply();
         SimpleBlockEntityVisualizer.builder(SimBlockEntityTypes.REDSTONE_INDUCTOR.get()).factory(RedstoneInductorVisual::new).apply();
         SimpleBlockEntityVisualizer.builder(SimBlockEntityTypes.DIRECTIONAL_GEARSHIFT.get()).factory(SplitShaftVisual::new).apply();
-        // 1.21.1 的 AUGER_SHAFT 在注册时按方块类型分流：齿轮（AUGER_COG）走专用视觉，
-        // 轴走通用 SingleAxisRotatingVisual。工厂返回 null 表示「不接管，交给默认渲染」。
+        // 1.21.1 的 AUGER_SHAFT 按方块类型分流：齿轮走专用视觉，轴交给默认渲染。
         SimpleBlockEntityVisualizer.builder(SimBlockEntityTypes.AUGER_SHAFT.get())
                 .factory((context, blockEntity, partialTick) ->
                         blockEntity.getBlockState().getBlock() instanceof AugerCogBlock

@@ -8,17 +8,17 @@ from pathlib import Path
 
 RELEASE = "https://github.com/0anmuxi0/sable-fly/releases/download/dev-deps-26x/"
 DEPENDENCIES = {
-    "create-fly-26.2-6.0.9-2.jar": (
-        "84c0d70c5d9c63d5d14a9539a5be9857045d8dd9b96315b1739c100fa1619144",
-        "https://cdn.modrinth.com/data/dKvj0eNn/versions/FV8OvjTb/create-fly-26.2-6.0.9-2.jar",
+    "create-fly-26.3-6.0.9-2.jar": (
+        "016b7a33a634b1964460d30c81f57aab9b4beae78673f1729f653cee3673e09e",
+        RELEASE + "create-fly-26.3-6.0.9-2.jar",
     ),
-    "ForgeConfigAPIPort-v26.2.1-mc26.2.x-Fabric.jar": (
-        "1b4b17fc4150481447201152604688c74726d6631c9a626dd21f2c5e2b3df1ac",
-        "https://cdn.modrinth.com/data/ohNO6lps/versions/rSd3GiG8/ForgeConfigAPIPort-v26.2.1-mc26.2.x-Fabric.jar",
+    "forgeconfigapiport-fabric-26.3.1.jar": (
+        "e8bdc3a1fff1c832437984911cdd3a51d8eda6b69400474088f856c2b3ea6f44",
+        RELEASE + "forgeconfigapiport-fabric-26.3.1.jar",
     ),
-    "sable-fabric-26.2-3.0.0.jar": (
-        "25d50aa6b25ba1d8ab88df113667e40d40f272b5b31552afea92464a1ad34945",
-        RELEASE + "sable-fabric-26.2-3.0.0.jar",
+    "sable-fabric-26.3-3.0.0.jar": (
+        "e93003d24dcacf98d48488b23a5e5db04573b05d199489f2d1891ba192663f9a",
+        RELEASE + "sable-fabric-26.3-3.0.0.jar",
     ),
 }
 

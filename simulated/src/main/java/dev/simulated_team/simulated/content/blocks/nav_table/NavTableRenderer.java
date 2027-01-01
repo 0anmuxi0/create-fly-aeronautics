@@ -3,7 +3,6 @@ package dev.simulated_team.simulated.content.blocks.nav_table;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.simulated_team.simulated.compat.create.SmartBlockEntityRenderer;
-import dev.simulated_team.simulated.compat.create.SableSubLevelCompat;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import dev.simulated_team.simulated.content.blocks.nav_table.navigation_target.RenderableNavigationTarget;
@@ -44,11 +43,7 @@ public class NavTableRenderer extends SmartBlockEntityRenderer<NavTableBlockEnti
 
         // Render Redstone Indicators
         final float arrowAngle = (float) (navBE.getClientTargetAngle(partialTicks) - Math.PI / 2);
-        // See SableSubLevelCompat: the dynamic-parts branch must also run for sub-level
-        // BEs; their owner level is the parent world, so the supportsVisualization check
-        // alone would skip them while the Flywheel visual is invisible on the structure.
-        if (isRenderingInSubLevel() || !VisualizationManager.supportsVisualization(navBE.getLevel())
-                || SableSubLevelCompat.isInSubLevel(navBE)) {
+        if (isRenderingInSubLevel() || !VisualizationManager.supportsVisualization(navBE.getLevel())) {
             ms.pushPose();
             ms.translate(0, -0.5, 0);
             final Vector3f logicalDirectionF = new Vector3f();
@@ -95,7 +90,7 @@ public class NavTableRenderer extends SmartBlockEntityRenderer<NavTableBlockEnti
             rnti.renderInNavTable(heldItem, navBE, navState, partialTicks, ms, buffer, light, overlay);
         } else {
             if (heldItem.is(SimTags.Items.ROTATE_WITH_NAV_ARROW))
-                ms.mulPose(Axis.ZP.rotationDegrees(arrowAngle));
+                ms.rotate(Axis.ZP, arrowAngle);
         }
         ms.popPose();
 

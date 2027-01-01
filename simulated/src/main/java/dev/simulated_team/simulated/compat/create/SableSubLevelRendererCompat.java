@@ -33,11 +33,7 @@ public final class SableSubLevelRendererCompat {
                 registerLegacyRenderer(register, rendererType, blockEntityType);
             }
         } catch (final ReflectiveOperationException e) {
-            // Sable 26.2 (3.0.0) has no api.client.SubLevelBlockEntityRenderRegistry; the
-            // vanilla sub-level BER pipeline plus the per-renderer sub-level guards cover
-            // rendering instead. Surface this at info level instead of debug-only silence.
-            logger.info("Sable immediate block-entity renderer hook is unavailable; " +
-                    "using the 26.2 vanilla sub-level BER pipeline", e);
+            logger.debug("Sable immediate block-entity renderer hook is unavailable", e);
         }
     }
 

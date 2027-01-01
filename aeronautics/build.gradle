@@ -18,14 +18,6 @@ loom {
             vmArg "-Dfabric-api.datagen.output-dir=${file('src/generated/resources').absolutePath}"
             vmArg '-Dfabric-api.datagen.modid=aeronautics'
         }
-        // t4 冒烟用：自动进入既有存档，用于非交互式验证「进入世界」
-        quickPlay {
-            inherit client
-            name = 'Aeronautics QuickPlay Smoke'
-            runDir = 'runs/client'
-            programArg '--quickPlaySingleplayer'
-            programArg 'New World'
-        }
     }
 }
 
@@ -48,8 +40,6 @@ dependencies {
     // smoke tests included) dies in FabricLoader.init with "Incompatible mods found".
     productionRuntimeMods files("${rootProject.projectDir}/libs/sable-fabric-${sable_mod_version}.jar")
     productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
-    // Create Fly ships as a local jar: JitPack/GitHub is unreachable from this network and
-    // pack-latest there was stale. Keep this file in libs/ alongside sable.
     productionRuntimeMods files("${rootProject.projectDir}/libs/create-fly-${minecraft_version}-${create_fly_version}.jar")
     productionRuntimeMods files("${rootProject.projectDir}/libs/${forgeconfigapiport_file}")
     productionRuntimeMods "teamreborn:energy:${energy_version}"
@@ -127,14 +117,6 @@ tasks.register('runProductionClientSmoke', ClientProductionRunTask) {
 
 apply from: rootProject.file('gradle/ponder-gametest.gradle')
 
-def localClientGameTestMods = providers.gradleProperty('clientGameTestLocalMods').orNull
-def localClientModsDirectory = localClientGameTestMods == null ? null : rootProject.file(localClientGameTestMods)
-if (localClientModsDirectory != null && !localClientModsDirectory.isDirectory()) {
-    throw new GradleException("Local client GameTest mod directory not found: ${localClientModsDirectory}")
-}
-def localEntityCullingBundle = localClientModsDirectory == null ? null : fileTree(localClientModsDirectory) {
-    include 'entityculling*.jar'
-}
 def entityCullingBundle = configurations.detachedConfiguration(
         dependencies.create("maven.modrinth:entityculling:${entityculling_version}")
 )
@@ -144,7 +126,7 @@ def entityCullingGametestLibrariesDir =
         layout.buildDirectory.dir('generated/entityculling-gametest-libraries')
 def extractEntityCullingGametestLibraries =
         tasks.register('extractEntityCullingGametestLibraries', Sync) {
-            from({ (localEntityCullingBundle ?: entityCullingBundle).collect { zipTree(it) } }) {
+            from({ entityCullingBundle.collect { zipTree(it) } }) {
                 include 'META-INF/jars/*.jar'
                 eachFile { details -> details.path = details.name }
                 includeEmptyDirs = false
@@ -159,30 +141,16 @@ def entityCullingGametestLibraries = files(
 
 dependencies {
     if (project.hasProperty('flashbackTestJar')) {
-        def flashbackJar = rootProject.file(project.property('flashbackTestJar'))
-        if (!flashbackJar.isFile()) {
-            throw new GradleException("Flashback test JAR not found: ${flashbackJar}")
-        }
-        add('gametestRuntimeOnly', files(flashbackJar))
+        add('gametestRuntimeOnly', files(rootProject.file(project.property('flashbackTestJar'))))
         tasks.named('runClientGameTest').configure {
-            jvmArgs '-Daeronautics.test.flashback=true'
+            systemProperty 'aeronautics.test.flashback', 'true'
         }
-    }
-    if (localClientModsDirectory != null) {
-        add('gametestRuntimeOnly', fileTree(localClientModsDirectory) { include '*.jar' })
-    } else if (project.findProperty('integrationClientGameTest') == 'true') {
-        add('gametestRuntimeOnly', "maven.modrinth:jei:${jei_version}")
-        add('gametestRuntimeOnly', "maven.modrinth:cc-tweaked:${computercraft_tweaked_version}")
-        add('gametestRuntimeOnly', "maven.modrinth:natures-compass:${natures_compass_version}")
-        add('gametestRuntimeOnly', "maven.modrinth:explorers-compass:${explorers_compass_version}")
     }
     // Exercise the renderer stack used by the distribution in rendered-client coverage.
     if (project.findProperty('vanillaClientGameTest') != 'true') {
-        if (localClientModsDirectory == null) {
-            add('gametestRuntimeOnly', "maven.modrinth:sodium:${sodium_version}")
-            add('gametestRuntimeOnly', "maven.modrinth:iris:${iris_version}")
-            add('gametestRuntimeOnly', "maven.modrinth:entityculling:${entityculling_version}")
-        }
+        add('gametestRuntimeOnly', "maven.modrinth:sodium:${sodium_version}")
+        add('gametestRuntimeOnly', "maven.modrinth:iris:${iris_version}")
+        add('gametestRuntimeOnly', "maven.modrinth:entityculling:${entityculling_version}")
         add('gametestRuntimeOnly', entityCullingGametestLibraries)
     }
 }

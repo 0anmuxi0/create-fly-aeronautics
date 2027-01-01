@@ -256,11 +256,9 @@ public class AugerShaftBlockEntity extends LegacyKineticBlockEntity implements I
         final Direction.Axis axis = dir.getAxis();
 
         final BlockPos relPos = this.getBlockPos().relative(dir);
-        boolean foundHarvester = false;
         if (this.accelerator.getBlockState(relPos).hasBlockEntity()) {
             final BlockEntity be = this.level.getBlockEntity(relPos);
             if (be instanceof final BlockHarvester harvester) {
-                foundHarvester = true;
                 if (this.attachedGroup != null) {
                     this.attachedGroup.removeReceiver(this);
                 }
@@ -275,16 +273,12 @@ public class AugerShaftBlockEntity extends LegacyKineticBlockEntity implements I
                 }
             }
         } else {
-            HarvesterDebug.reportAssociation(this.worldPosition, relPos, false, 0, 0);
             return;
         }
 
         if (this.attachedGroup != null) {
             this.attachedGroup.gatherAndAssociateHarvesters(SimDirectionUtil.getSurroundingDirections(axis), relPos, this.getLevel(), this.accelerator);
         }
-        HarvesterDebug.reportAssociation(this.worldPosition, relPos, foundHarvester,
-                this.attachedGroup == null ? 0 : this.attachedGroup.harvesters().size(),
-                this.attachedGroup == null ? 0 : this.attachedGroup.receivers().size());
     }
 
     @Override

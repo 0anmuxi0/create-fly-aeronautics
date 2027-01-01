@@ -3,7 +3,6 @@ package dev.simulated_team.simulated.content.blocks.redstone.modulating_receiver
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.simulated_team.simulated.compat.create.SmartBlockEntityRenderer;
-import dev.simulated_team.simulated.compat.create.SableSubLevelCompat;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
 import dev.simulated_team.simulated.index.SimPartialModels;
 import com.zurrtum.create.catnip.data.Iterate;
@@ -32,10 +31,7 @@ public class ModulatingLinkedReceiverRenderer extends SmartBlockEntityRenderer<M
     protected void renderSafe(final ModulatingLinkedReceiverBlockEntity be, final float partialTicks, final PoseStack ms, final SubmitNodeCollector bufferSource, final int light, final int overlay) {
         super.renderSafe(be, partialTicks, ms, bufferSource, light, overlay);
 
-        // See SableSubLevelCompat: sub-level BEs must draw their dynamic parts even
-        // though their owner level is the parent world (Flywheel visual is invisible there).
-        if (VisualizationManager.supportsVisualization(be.getLevel()) && !isRenderingInSubLevel()
-                && !SableSubLevelCompat.isInSubLevel(be)) {
+        if (VisualizationManager.supportsVisualization(be.getLevel()) && !isRenderingInSubLevel()) {
             return;
         }
 

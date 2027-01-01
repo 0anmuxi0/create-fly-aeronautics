@@ -6,7 +6,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 /**
- * Porting-Lib has no 26.3 version; local stub (kept only as a type reference in this project).
+ * Porting-Lib 没有 26.3 版本，本地桩实现（项目中仅作类型引用）。
  */
 public abstract class LanguageProvider {
     protected final PackOutput output;

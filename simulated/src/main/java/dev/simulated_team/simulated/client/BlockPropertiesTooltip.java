@@ -63,7 +63,7 @@ public class BlockPropertiesTooltip {
             return condition.allows();
         }
 
-        return condition.test(InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_LSHIFT), GogglesItem.isWearingGoggles(player));
+        return condition.test(InputConstants.isKeyDown(InputConstants.KEY_LSHIFT), GogglesItem.isWearingGoggles(player));
     }
 
     public static void register(final SimulatedRegistrate registrate, final String name, final TooltipFunction tooltipFunction, final float priority) {

@@ -3,15 +3,15 @@ package foundry.veil.api.client.render.framebuffer;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.buffers.GpuFence;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderPassDescriptor;
-import com.mojang.blaze3d.systems.GpuDevice;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
+import com.mojang.renderpearl.api.commands.GpuFence;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
+import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
@@ -41,8 +41,7 @@ public final class AdvancedFbo {
     private AdvancedFbo(final String label, final int width, final int height, final boolean depthBuffered) {
         this.label = label;
         this.depthBuffered = depthBuffered;
-        // 26.2: TextureTarget(label, w, h, useDepth, colorFormat) - color fixed to RGBA8, depth toggled by depthBuffered
-        this.target = new TextureTarget(label, width, height, depthBuffered, GpuFormat.RGBA8_UNORM);
+        this.target = new TextureTarget(label, width, height, GpuFormat.RGBA8_UNORM, GpuFormat.D32_FLOAT);
     }
 
     public static Builder withSize(final int width, final int height) {
@@ -74,8 +73,7 @@ public final class AdvancedFbo {
     }
 
     public boolean hasDepth() {
-        // 26.2: RenderTarget has no hasDepth(); the equivalent field is useDepth
-        return this.depthBuffered && this.target.useDepth;
+        return this.depthBuffered && this.target.hasDepth();
     }
 
     public GpuTextureView colorView() {
@@ -216,30 +214,22 @@ public final class AdvancedFbo {
             this.drawn = true;
 
             final FeatureRenderDispatcher dispatcher = Minecraft.getInstance().gameRenderer.featureRenderDispatcher();
+            final FeatureRenderDispatcher.PreparedFrame prepared = dispatcher.prepareFrame(this.storage);
 
-            RenderPassDescriptor descriptor = RenderPassDescriptor.create(() -> this.owner.label)
+            final RenderPassDescriptor.Builder descriptor = RenderPassDescriptor.builder(() -> this.owner.label)
                     .withColorAttachment(this.owner.colorView(),
                             this.clear ? Optional.of(CLEAR_COLOR) : Optional.empty());
             if (this.owner.hasDepth()) {
-                descriptor = descriptor.withDepthAttachment(this.owner.depthView(),
+                descriptor.withDepthAttachment(this.owner.depthView(),
                         this.clear ? OptionalDouble.of(1.0) : OptionalDouble.empty());
             }
 
-            // 26.2 的 CommandEncoder#createRenderPass 强制要求 renderArea（否则抛
-            // IllegalArgumentException: RenderPassDescriptor.renderArea must be provided）。
-            // Vanilla 的做法是用目标 attachment 的完整尺寸构造 RenderArea。
-            descriptor = descriptor.withRenderArea(new com.mojang.blaze3d.systems.RenderPass.RenderArea(
-                    0, 0, this.owner.width(), this.owner.height()));
-
             final CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-            // 修复：这里**不能**先调一次 prepareFrame()。26.2 的
-            // FeatureRenderDispatcher#renderAllFeatures(SubmitNodeStorage) 内部自己就是
-            // 「prepareFrame → executeSolid/Translucent/… → close」，前面再多做一次
-            // prepareFrame 会让 PreparedFrame 被重复占用（"PreparedFrame already in use"），
-            // 这也是之前 SimpleSubLevelGroupRenderer / DiagramScreen 那条离屏路径抛异常的原因。
-            try (RenderPass pass = encoder.createRenderPass(descriptor)) {
+            try (RenderPass pass = encoder.createRenderPass(descriptor.build())) {
                 RenderSystem.bindDefaultUniforms(pass);
-                dispatcher.renderAllFeatures(this.storage);
+                FeatureRenderDispatcher.renderAllFeatures(pass, prepared);
+            } finally {
+                prepared.close();
             }
         }
 

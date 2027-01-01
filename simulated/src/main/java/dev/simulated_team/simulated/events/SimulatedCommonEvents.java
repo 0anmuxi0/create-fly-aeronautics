@@ -118,9 +118,7 @@ public class SimulatedCommonEvents {
     }
 
     public static @Nullable InteractionResult rightClickBlock(final Level level, final BlockPos pos, final Player player, final ItemStack useStack) {
-        // BlockEntry implements Holder but is not the registry's canonical Holder.Reference.
-        // BlockState#is(Holder) therefore never matches the Registrate wrapper on Fabric.
-        if (level.getBlockState(pos).getBlock() == SimBlocks.SPRING.get() && useStack.is(SimTags.Items.SPRING_ADJUSTER)) {
+        if (level.getBlockState(pos).is(SimBlocks.SPRING) && useStack.is(SimTags.Items.SPRING_ADJUSTER)) {
             if (SpringBlock.tryAdjustSpring(level, pos, player)) {
                 return InteractionResult.SUCCESS;
             } else {

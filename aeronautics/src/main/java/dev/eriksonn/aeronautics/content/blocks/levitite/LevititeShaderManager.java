@@ -79,11 +79,13 @@ public class LevititeShaderManager {
     /** ponder 等场景里临时关掉 levitite 的自定义渲染（仅本次调用期间）。 */
     public static void disableShader() {
         enabled = false;
+        LevititeRenderer.tick();
     }
 
     /** 与 {@link #disableShader()} 配对，恢复 levitite 自定义渲染。 */
     public static void enableShader() {
         enabled = true;
+        LevititeRenderer.tick();
     }
 
     void internalTick(ClientSubLevel subLevel) {

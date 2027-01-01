@@ -20,14 +20,6 @@ import org.jetbrains.annotations.NotNull;
 
 public class MergingGlueBlock extends DirectionalBlock implements IBE<MergingGlueBlockEntity> {
 
-    // 26.2 backport: the Block base class requires an explicit codec() (auto-handled by the registration framework from 26.3 on).
-    public static final com.mojang.serialization.MapCodec<MergingGlueBlock> CODEC = net.minecraft.world.level.block.state.BlockBehaviour.simpleCodec(MergingGlueBlock::new);
-
-    @Override
-    protected com.mojang.serialization.MapCodec<? extends DirectionalBlock> codec() {
-        return CODEC;
-    }
-
     public MergingGlueBlock(final Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));

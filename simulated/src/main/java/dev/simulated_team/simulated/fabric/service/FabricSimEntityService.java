@@ -48,10 +48,9 @@ public final class FabricSimEntityService implements SimEntityService {
             // plunger's intended 10-chunk range to one chunk.
             properties.clientTrackingRange(data.clientTrackingRange() * 16);
             properties.updateInterval(data.updateFrequency());
-            // 26.2: EntityType.Builder has no dontTrackDeltas (added in 26.3).
-            // With sendVelocity=false on 26.2 the velocity delta still syncs; this entity (a projectile)
-            // predicts its own movement on the client, so the difference is invisible. Restore when upgrading to 26.3.
-            // if (!data.sendVelocity()) { properties.dontTrackDeltas(); }
+            if (!data.sendVelocity()) {
+                properties.dontTrackDeltas();
+            }
         });
     }
 }

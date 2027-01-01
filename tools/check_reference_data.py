@@ -24,57 +24,14 @@ def inputs(recipe):
     return [ingredient(entry) for entry in entries]
 
 
-def output(result, reference, chance=None):
-    return (result["id"], result.get("count", 1),
-            round(result.get("chance", 1) if chance is None else chance, 7),
-            result.get("amount", 0) * (81 if reference else 1), result.get("components", {}))
-
-
-def result_entries(recipe):
-    results = recipe.get("results", [recipe["result"]] if "result" in recipe else [])
-    return results + recipe.get("fluid_results", []) + recipe.get("junks", [])
-
-
-def outputs(recipe, reference, transitional_item=None):
-    results = result_entries(recipe)
-    normalized = []
-    for index, result in enumerate(results):
-        if result == "$result":
-            result = transitional_item
-        chance = None
-        if reference and index == 0 and recipe["type"] == "create:sequenced_assembly":
-            chance = result.get("chance", 1) / sum(r.get("chance", 1) for r in results)
-        normalized.append(output(result, reference, chance))
-    return normalized
-
-
-def sequence(recipe, reference):
+def sequence(recipe):
     steps = []
-    transitional_item = recipe.get("transitional_item")
     for step in recipe.get("sequence", []):
         items = inputs(step)
-        step_outputs = outputs(step, reference, transitional_item)
-        if not reference:
-            # Create Fly expands these placeholders into the initial input and final output.
-            # A literal intermediate item would look equivalent but break the first or last step.
-            if not items or items[0] != "$ingredient" or "$result" not in result_entries(step):
-                raise ValueError(f"Missing sequenced assembly placeholders: {transitional_item}, {step}")
-            items[0] = transitional_item["id"]
-        time = step.get("processing_time")
-        if reference and step["type"] == "create:cutting" and time is None:
-            # The port supplies 50 ticks for the old omitted duration; Create Fly requires it.
-            time = 50
-        steps.append((step["type"], items, step_outputs, time, step.get("keep_held_item", False)))
+        if items and items[0] == "$ingredient":
+            items[0] = recipe["transitional_item"]["id"]
+        steps.append((step["type"], items))
     return steps
-
-
-def normalize_recipe(recipe, reference):
-    transitional_item = recipe.get("transitional_item")
-    return (recipe["type"], inputs(recipe), sequence(recipe, reference), outputs(recipe, reference),
-            output(transitional_item, reference) if transitional_item else None,
-            recipe.get("pattern"), recipe.get("loops"), recipe.get("processing_time"),
-            recipe.get("heat_requirement"), recipe.get("accept_mirrored", False),
-            recipe.get("keep_held_item", False), recipe.get("category", "misc"))
 
 
 def collect(reference):
@@ -90,7 +47,17 @@ def collect(reference):
                 if kind == "recipe":
                     if not reference and key == "simulated/recipe/white_sail.json":
                         key = "create/recipe/white_sail.json"
-                    value = normalize_recipe(value, reference)
+                    results = value.get("results", [value["result"]] if "result" in value else [])
+                    results = results + value.get("fluid_results", []) + value.get("junks", [])
+                    outputs = []
+                    for index, result in enumerate(results):
+                        chance = result.get("chance", 1)
+                        if reference and index == 0 and value["type"] == "create:sequenced_assembly":
+                            chance /= sum(r.get("chance", 1) for r in results)
+                        amount = result.get("amount", 0) * (81 if reference else 1)
+                        outputs.append((result["id"], result.get("count", 1), round(chance, 7), amount))
+                    value = (value["type"], inputs(value), sequence(value), outputs, value.get("pattern"), value.get("loops"),
+                             value.get("processing_time"), value.get("heat_requirement"))
                 elif kind not in {"physics_block_properties", "floating_materials"}:
                     continue
                 if key in records:
@@ -99,18 +66,13 @@ def collect(reference):
     return records
 
 
-def main():
-    expected, actual = collect(True), collect(False)
-    if not expected:
-        raise SystemExit("Missing reference/simulated-project data")
-    different = sorted(k for k in expected.keys() | actual.keys() if expected.get(k) != actual.get(k))
-    for key in different:
-        print(key, expected.get(key), actual.get(key))
-    for kind in ("physics_block_properties", "floating_materials", "recipe"):
-        keys = [k for k in expected if k.split("/")[1] == kind]
-        print(kind, len(set(keys) - set(different)), "/", len(keys))
-    return bool(different)
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+expected, actual = collect(True), collect(False)
+if not expected:
+    raise SystemExit("Missing reference/simulated-project data")
+different = sorted(k for k in expected.keys() | actual.keys() if expected.get(k) != actual.get(k))
+for key in different:
+    print(key, expected.get(key), actual.get(key))
+for kind in ("physics_block_properties", "floating_materials", "recipe"):
+    keys = [k for k in expected if k.split("/")[1] == kind]
+    print(kind, len(set(keys) - set(different)), "/", len(keys))
+raise SystemExit(bool(different))

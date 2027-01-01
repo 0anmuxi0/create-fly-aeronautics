@@ -1,19 +1,19 @@
 package foundry.veil.api.client.render.post;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderPassDescriptor;
-import com.mojang.blaze3d.pipeline.BindGroupLayout;
-import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
+import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
+import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.UniformType;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import foundry.veil.api.client.render.framebuffer.AdvancedFbo;
 import foundry.veil.api.client.render.shader.program.ShaderProgram;
 import foundry.veil.api.client.render.shader.uniform.ShaderUniform;
@@ -61,13 +61,12 @@ public final class PostPipeline {
         for (final String block : spec.uniformBlocks()) {
             layout.withUniform(block, UniformType.UNIFORM_BUFFER);
         }
-        // 26.2: image samplers go through withSampler(String) (UniformType.COMBINED_IMAGE_SAMPLER is the 26.3 form)
-        layout.withSampler(spec.colorSampler());
+        layout.withUniform(spec.colorSampler(), UniformType.COMBINED_IMAGE_SAMPLER);
         if (spec.depthSampler() != null) {
-            layout.withSampler(spec.depthSampler());
+            layout.withUniform(spec.depthSampler(), UniformType.COMBINED_IMAGE_SAMPLER);
         }
         for (final String sampler : spec.textures().keySet()) {
-            layout.withSampler(sampler);
+            layout.withUniform(sampler, UniformType.COMBINED_IMAGE_SAMPLER);
         }
 
         final Identifier shader = Identifier.fromNamespaceAndPath(
@@ -79,10 +78,10 @@ public final class PostPipeline {
                 .withVertexShader(shader)
                 .withFragmentShader(shader)
                 .withBindGroupLayout(layout.build())
-                .withColorTargetState(new com.mojang.blaze3d.pipeline.ColorTargetState(spec.blend()))
+                .withColorTargetState(new com.mojang.renderpearl.api.pipeline.ColorTargetState(spec.blend()))
                 .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
                 .withCull(false)
-                .withPrimitiveTopology(com.mojang.blaze3d.PrimitiveTopology.TRIANGLES)
+                .withPrimitiveTopology(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.TRIANGLES)
                 .build());
     }
 
@@ -124,35 +123,43 @@ public final class PostPipeline {
                     + ", output=" + this.spec.outputFramebuffer() + ")");
         }
 
-        // 26.2: no getCompiledPipelineNullable (pipelines compile lazily on the driver); call setPipeline(RenderPipeline) directly
+        final CompiledRenderPipeline compiled = RenderSystem.getCompiledPipelineNullable(this.pipeline);
+        if (compiled == null) {
+            if (!this.missingPipelineLogged) {
+                this.missingPipelineLogged = true;
+                LOGGER.warn("Pipeline for post effect {} has not been compiled yet; skipping this pass",
+                        this.spec.location());
+            }
+            return;
+        }
+
         final CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
         this.uploadUniformBlocks(encoder, output);
 
-        // 26.2: RenderPassDescriptor.create(Supplier) + chained with*Attachment (no Builder)
-        RenderPassDescriptor descriptor = RenderPassDescriptor.create(() -> "post/" + this.spec.location())
+        final RenderPassDescriptor.Builder descriptor = RenderPassDescriptor.builder(
+                        () -> "post/" + this.spec.location())
                 .withColorAttachment(output.colorView(), clear ? Optional.of(CLEAR_COLOR) : Optional.empty());
         if (output.hasDepth()) {
-            descriptor = descriptor.withDepthAttachment(output.depthView(),
+            descriptor.withDepthAttachment(output.depthView(),
                     clear ? OptionalDouble.of(1.0) : OptionalDouble.empty());
         }
 
         final GpuSampler nearest = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
-        try (RenderPass pass = encoder.createRenderPass(descriptor)) {
-            pass.setPipeline(this.pipeline);
+        try (RenderPass pass = encoder.createRenderPass(descriptor.build())) {
+            pass.setPipeline(compiled);
 
             for (final Map.Entry<String, GpuBuffer> entry : this.uniformBuffers.entrySet()) {
                 pass.setUniform(entry.getKey(), entry.getValue());
             }
 
-            // 26.2: texture sampling goes through bindTexture(String, GpuTextureView, GpuSampler)
-            pass.bindTexture(this.spec.colorSampler(), input.colorView(), nearest);
+            pass.setUniform(this.spec.colorSampler(), input.colorView(), nearest);
             if (this.spec.depthSampler() != null && input.hasDepth()) {
-                pass.bindTexture(this.spec.depthSampler(), input.depthView(), nearest);
+                pass.setUniform(this.spec.depthSampler(), input.depthView(), nearest);
             }
 
             for (final Map.Entry<String, Identifier> entry : this.spec.textures().entrySet()) {
                 final AbstractTexture texture = this.texture(entry.getValue());
-                pass.bindTexture(entry.getKey(), texture.getTextureView(), texture.getSampler());
+                pass.setUniform(entry.getKey(), texture.getTextureView(), texture.getSampler());
             }
 
             // The vertex shader expands three vertices across the whole viewport, so
@@ -175,30 +182,11 @@ public final class PostPipeline {
         final Map<String, ByteBuffer> blocks = program.packUniformBlocks();
         for (final Map.Entry<String, ByteBuffer> entry : blocks.entrySet()) {
             final ByteBuffer bytes = entry.getValue();
-
-            // std140 blocks are 16-byte aligned, and the packed size can grow between frames
-            // (a uniform only becomes visible once the shader is parsed). Writing a block into a
-            // buffer that is smaller than the block underruns the GL named buffer and crashes the
-            // driver (EXCEPTION_ACCESS_VIOLATION inside nglNamedBufferSubData), so the buffer is
-            // re-created whenever the required size grows.
-            final int needed = Math.max((bytes.capacity() + 15) & ~15, 16);
-            final GpuBuffer buffer = this.uniformBuffers.compute(entry.getKey(), (name, existing) -> {
-                if (existing != null && !existing.isClosed() && existing.size() >= needed) {
-                    return existing;
-                }
-                if (existing != null) {
-                    existing.close();
-                }
-                return RenderSystem.getDevice().createBuffer(
-                        () -> UNIFORM_USAGE_LABEL + this.spec.location() + "/" + name,
-                        GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST,
-                        needed);
-            });
-            if (buffer.size() < bytes.remaining()) {
-                LOGGER.warn("Post effect {} uniform block {} needs {} bytes but its buffer only has {}; skipping this upload",
-                        this.spec.location(), entry.getKey(), bytes.remaining(), buffer.size());
-                continue;
-            }
+            final GpuBuffer buffer = this.uniformBuffers.computeIfAbsent(entry.getKey(), name ->
+                    RenderSystem.getDevice().createBuffer(
+                            () -> UNIFORM_USAGE_LABEL + this.spec.location() + "/" + name,
+                            GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST,
+                            Math.max(bytes.capacity(), 16)));
             encoder.writeToBuffer(buffer.slice(), bytes);
         }
     }

@@ -49,9 +49,9 @@ public abstract class CreateWorldScreenMixin {
         }
     }
 
-    // 26.3: createNewWorld no longer has a WorldData local - LevelData is folded into the second parameter
-    // LevelDataAndDimensions.WorldDataAndGenSettings (which holds the new PrimaryLevelData(...)).
-    // So the data is taken from the target method parameters instead of a @Local capture.
+    // 26.3: createNewWorld 不再有 WorldData 局部变量 —— LevelData 已经被收进第二个参数
+    // LevelDataAndDimensions.WorldDataAndGenSettings（里面就是 new PrimaryLevelData(...)）。
+    // 所以这里改用目标方法的形参取数据，而不是 @Local 抓局部变量。
     @Inject(method = "createNewWorld", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;createWorldOpenFlows()Lnet/minecraft/client/gui/screens/worldselection/WorldOpenFlows;", shift = At.Shift.BEFORE))
     private void simulated$createNewWorld2(final LayeredRegistryAccess<?> finalLayers,
                                            final LevelDataAndDimensions.WorldDataAndGenSettings worldDataAndGenSettings,

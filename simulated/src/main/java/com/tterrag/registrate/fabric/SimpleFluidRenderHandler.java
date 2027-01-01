@@ -10,11 +10,11 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The 26.3 Fabric API replaced {@code FluidRenderHandlerRegistry} with
- * {@link FluidRenderingRegistry} + {@link FluidModel.Unbaked} and removed {@code SimpleFluidRenderHandler}.
+ * 26.3 版 Fabric API 用 {@link FluidRenderingRegistry} + {@link FluidModel.Unbaked} 取代了
+ * {@code FluidRenderHandlerRegistry}，并移除了 {@code SimpleFluidRenderHandler}。
  * <p>
- * This class rebuilds equivalent behavior on the real {@link FluidRenderHandler} interface: still/flowing textures and tint
- * go into {@link FluidModel.Unbaked} (deciding the chunk layer and textures), and the render callbacks use interface defaults.
+ * 本类在真实 {@link FluidRenderHandler} 接口上重建了等价行为：仍然/流动纹理与染色被放进
+ * {@link FluidModel.Unbaked}（决定区块层与纹理），渲染回调使用接口默认实现。
  */
 public class SimpleFluidRenderHandler implements FluidRenderHandler {
     private final Identifier stillTexture;
@@ -58,7 +58,7 @@ public class SimpleFluidRenderHandler implements FluidRenderHandler {
     }
 
     /**
-     * @return {@code -1} for no tint, otherwise the RGB color
+     * @return {@code -1} 表示不染色，否则为 RGB 颜色
      */
     public int getTintColor() {
         return this.tint;
@@ -74,7 +74,7 @@ public class SimpleFluidRenderHandler implements FluidRenderHandler {
     }
 
     /**
-     * Registers this handler on both the {@code still} and {@code flowing} fluids.
+     * 将本处理器注册到 {@code still}/{@code flowing} 两个流体上。
      */
     public void register(final net.minecraft.world.level.material.Fluid still,
                          @Nullable final net.minecraft.world.level.material.Fluid flowing) {

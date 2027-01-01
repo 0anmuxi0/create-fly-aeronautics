@@ -168,10 +168,9 @@ public class EnvelopeBlock extends CasingBlock implements Envelope, SpecialBlock
 
     }
 
-    // 26.3 no longer has Block#updateEntityMovementAfterFallOn: entity bouncing is driven
-    // by BlockBehaviour.Properties#bounceRestitution (set in the constructor).
-    // Non-LivingEntity bounces get an extra 0.8 multiplier, matching the 0.65/0.52
-    // ratios of the old bounceUp.
+    // 26.3 已经没有 Block#updateEntityMovementAfterFallOn：实体反弹改由
+    // BlockBehaviour.Properties#bounceRestitution 驱动（在构造函数里设置），
+    // 非 LivingEntity 会额外乘 0.8，与原来 bounceUp 里的 0.65/0.52 比例一致。
 
     @Override
     public ItemRequirement getRequiredItems(BlockState state, @Nullable BlockEntity blockEntity) {

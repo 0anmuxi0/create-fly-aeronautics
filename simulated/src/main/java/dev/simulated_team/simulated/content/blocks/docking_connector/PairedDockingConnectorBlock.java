@@ -26,14 +26,6 @@ import net.minecraft.server.level.ServerPlayer;
 
 public class PairedDockingConnectorBlock extends DirectionalBlock {
 
-    // 26.2 backport: the Block base class requires an explicit codec() (auto-handled by the registration framework from 26.3 on).
-    public static final com.mojang.serialization.MapCodec<PairedDockingConnectorBlock> CODEC = net.minecraft.world.level.block.state.BlockBehaviour.simpleCodec(PairedDockingConnectorBlock::new);
-
-    @Override
-    protected com.mojang.serialization.MapCodec<? extends DirectionalBlock> codec() {
-        return CODEC;
-    }
-
 
     private static final VoxelShape[] SHAPES = {
             box(0.0, -16.0, 0.0, 16.0, 16.0, 16.0),
@@ -76,7 +68,7 @@ public class PairedDockingConnectorBlock extends DirectionalBlock {
             return state;
         }
 
-        if (neighborState.is(SimBlocks.DOCKING_CONNECTOR.get()) && neighborState.getValue(BlockStateProperties.FACING) == facing.getOpposite()) {
+        if (neighborState.is(SimBlocks.DOCKING_CONNECTOR) && neighborState.getValue(BlockStateProperties.FACING) == facing.getOpposite()) {
             return state;
         }
 
@@ -89,7 +81,7 @@ public class PairedDockingConnectorBlock extends DirectionalBlock {
             if (player.hasInfiniteMaterials()) {
                 final BlockPos connectorPos = pos.relative(state.getValue(FACING));
                 final BlockState connectorState = level.getBlockState(connectorPos);
-                if (connectorState.is(SimBlocks.DOCKING_CONNECTOR.get())) {
+                if (connectorState.is(SimBlocks.DOCKING_CONNECTOR)) {
                     level.setBlock(connectorPos, Blocks.AIR.defaultBlockState(), 3);
                 }
             } else {
@@ -101,16 +93,15 @@ public class PairedDockingConnectorBlock extends DirectionalBlock {
     }
 
     @Override
-    public void playerDestroy(final @NotNull Level level, final @NotNull Player player, final @NotNull BlockPos pos, final @NotNull BlockState state, @Nullable final BlockEntity blockEntity, final @NotNull ItemStack tool) {
-        // 26.2: playerDestroy(Level, Player, ...) (the ServerLevel/ServerPlayer specialization only exists in 26.3)
-        // 26.2: playerDestroy(Level, Player, ...) (the ServerLevel/ServerPlayer specialization only exists in 26.3)
+    public void playerDestroy(final @NotNull ServerLevel level, final @NotNull ServerPlayer player, final @NotNull BlockPos pos, final @NotNull BlockState state, @Nullable final BlockEntity blockEntity, final @NotNull ItemStack tool) {
+        super.playerDestroy(level, player, pos, Blocks.AIR.defaultBlockState(), blockEntity, tool);
     }
 
     @Override
     protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
         final Direction facing = state.getValue(FACING);
         final BlockState connectorBlock = level.getBlockState(pos.relative(facing));
-        return connectorBlock.is(SimBlocks.DOCKING_CONNECTOR.get()) && connectorBlock.getValue(BlockStateProperties.FACING) == facing.getOpposite() && connectorBlock.getValue(DockingConnectorBlock.POWERED);
+        return connectorBlock.is(SimBlocks.DOCKING_CONNECTOR) && connectorBlock.getValue(BlockStateProperties.FACING) == facing.getOpposite() && connectorBlock.getValue(DockingConnectorBlock.POWERED);
     }
 
     @Override

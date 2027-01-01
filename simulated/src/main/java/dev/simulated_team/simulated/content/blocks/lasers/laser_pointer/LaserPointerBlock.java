@@ -42,14 +42,6 @@ import org.jetbrains.annotations.Nullable;
 
 public class LaserPointerBlock extends DirectionalBlock implements IBE<LaserPointerBlockEntity>, IWrenchable {
 
-    // 26.2 backport: the Block base class requires an explicit codec() (auto-handled by the registration framework from 26.3 on).
-    public static final com.mojang.serialization.MapCodec<LaserPointerBlock> CODEC = net.minecraft.world.level.block.state.BlockBehaviour.simpleCodec(LaserPointerBlock::new);
-
-    @Override
-    protected com.mojang.serialization.MapCodec<? extends DirectionalBlock> codec() {
-        return CODEC;
-    }
-
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final BooleanProperty INVERTED = BlockStateProperties.INVERTED;
 

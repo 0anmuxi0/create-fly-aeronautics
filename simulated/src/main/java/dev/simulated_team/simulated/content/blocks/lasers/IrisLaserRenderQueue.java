@@ -1,11 +1,15 @@
 package dev.simulated_team.simulated.content.blocks.lasers;
 
+import com.mojang.blaze3d.ProjectionType;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.simulated_team.simulated.content.physics_staff.OptionalShaderMods;
 import dev.simulated_team.simulated.index.SimRenderTypes;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +27,9 @@ public final class IrisLaserRenderQueue {
 
     private static final List<QueuedLaser> QUEUED_LASERS = new ArrayList<>();
     private static boolean collectingWorldFrame;
+    private static GpuBufferSlice worldProjection;
+    private static ProjectionType worldProjectionType;
+    private static GpuBufferSlice worldFog;
 
     private IrisLaserRenderQueue() {
     }
@@ -30,6 +37,9 @@ public final class IrisLaserRenderQueue {
     public static void beginWorldFrame() {
         QUEUED_LASERS.clear();
         collectingWorldFrame = OptionalShaderMods.isShaderPackActive();
+        worldProjection = null;
+        worldProjectionType = null;
+        worldFog = null;
     }
 
     public static boolean isCollectingWorldFrame() {
@@ -44,7 +54,17 @@ public final class IrisLaserRenderQueue {
             return false;
         }
 
-        QUEUED_LASERS.add(new QueuedLaser(new Matrix4f(matrix), beamEnd, offset, endU,
+        if (worldProjection == null) {
+            worldProjection = RenderSystem.getProjectionMatrixBuffer();
+            worldProjectionType = RenderSystem.getProjectionType();
+            worldFog = RenderSystem.getShaderFog();
+        }
+
+        // The block-entity pose does not contain the global camera model-view.
+        // Bake that matrix now because Iris replaces it with an identity/composite
+        // transform before this queue is drawn.
+        final Matrix4f worldMatrix = new Matrix4f(RenderSystem.getModelViewMatrixCopy()).mul(matrix);
+        QUEUED_LASERS.add(new QueuedLaser(worldMatrix, beamEnd, offset, endU,
                 red, green, blue, alpha, endAlpha));
         return true;
     }
@@ -54,15 +74,30 @@ public final class IrisLaserRenderQueue {
     }
 
     public static void drawAfterShaderComposite(final SubmitNodeCollector buffer) {
+        final Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
+        final GpuBufferSlice previousProjection = RenderSystem.getProjectionMatrixBuffer();
+        final ProjectionType previousProjectionType = RenderSystem.getProjectionType();
+        final GpuBufferSlice previousFog = RenderSystem.getShaderFog();
+        boolean modelViewPushed = false;
+
         try {
             if (!OptionalShaderMods.isShaderPackActive() || QUEUED_LASERS.isEmpty()) {
                 return;
             }
 
+            modelViewStack.pushMatrix();
+            modelViewPushed = true;
+            modelViewStack.identity();
+            if (worldProjection != null && worldProjectionType != null) {
+                RenderSystem.setProjectionMatrix(worldProjection, worldProjectionType);
+            }
+            if (worldFog != null) {
+                RenderSystem.setShaderFog(worldFog);
+            }
+
             final PoseStack identity = new PoseStack();
-            final List<QueuedLaser> lasers = List.copyOf(QUEUED_LASERS);
             buffer.submitCustomGeometry(identity, SimRenderTypes.irisCompositeLaserGlow(), (pose, glowBuilder) -> {
-                for (final QueuedLaser laser : lasers) {
+                for (final QueuedLaser laser : QUEUED_LASERS) {
                     for (int layer = 0; layer < GLOW_SCALES.length; layer++) {
                         addGlowLayer(glowBuilder, laser, GLOW_SCALES[layer], GLOW_STRENGTHS[layer]);
                     }
@@ -70,7 +105,7 @@ public final class IrisLaserRenderQueue {
             });
 
             buffer.submitCustomGeometry(identity, SimRenderTypes.irisCompositeLaserAttenuation(), (pose, builder) -> {
-                for (final QueuedLaser laser : lasers) {
+                for (final QueuedLaser laser : QUEUED_LASERS) {
                     AbstractLaserRenderer.addQueuedExactLaser(builder, laser.matrix,
                             laser.beamEnd, laser.offset, laser.endU,
                             laser.red, laser.green, laser.blue, laser.alpha, laser.endAlpha);
@@ -78,15 +113,27 @@ public final class IrisLaserRenderQueue {
             });
 
             buffer.submitCustomGeometry(identity, SimRenderTypes.irisCompositeLaser(), (pose, builder) -> {
-                for (final QueuedLaser laser : lasers) {
+                for (final QueuedLaser laser : QUEUED_LASERS) {
                     AbstractLaserRenderer.addQueuedExactLaser(builder, laser.matrix,
                             laser.beamEnd, laser.offset, laser.endU,
                             laser.red, laser.green, laser.blue, laser.alpha, laser.endAlpha);
                 }
             });
         } finally {
+            if (modelViewPushed) {
+                modelViewStack.popMatrix();
+            }
+            if (previousProjection != null && previousProjectionType != null) {
+                RenderSystem.setProjectionMatrix(previousProjection, previousProjectionType);
+            }
+            if (previousFog != null) {
+                RenderSystem.setShaderFog(previousFog);
+            }
             QUEUED_LASERS.clear();
             collectingWorldFrame = false;
+            worldProjection = null;
+            worldProjectionType = null;
+            worldFog = null;
         }
     }
 

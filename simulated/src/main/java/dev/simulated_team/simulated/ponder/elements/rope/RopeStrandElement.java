@@ -129,7 +129,7 @@ public class RopeStrandElement extends AnimatedSceneElementBase implements Anima
 
             ps.pushPose();
             ps.translate(renderPos.x - currentPose.start.x, renderPos.y - currentPose.start.y, renderPos.z - currentPose.start.z);
-            ps.mulPose(orientation);
+            ps.rotate(orientation);
             ps.translate(-0.5, -0.5, -0.5);
             final BlockPos pos = BlockPos.containing(globalRenderPos.x, globalRenderPos.y, globalRenderPos.z);
             final int worldLight = 15;

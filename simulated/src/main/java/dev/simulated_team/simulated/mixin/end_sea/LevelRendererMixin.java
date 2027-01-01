@@ -1,7 +1,7 @@
 package dev.simulated_team.simulated.mixin.end_sea;
 
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import dev.simulated_team.simulated.content.end_sea.EndSeaRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -16,16 +16,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class LevelRendererMixin {
 
     /**
-     * 26.2 render signature (verified via javap): (GraphicsResourceAllocator, DeltaTracker, boolean,
-     * CameraRenderState, Matrix4fc, GpuBufferSlice, Vector4f, boolean)。
-     * DeltaTracker moved into CameraRenderState only in 26.3.
+     * 26.3 把 {@code renderLevel} 拆成了 {@code render}：矩阵参数被收进 {@link CameraRenderState}，
+     * {@code DeltaTracker} 也不再出现在签名里。
      */
     @Inject(method = "render", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher;prepareFrame(Lnet/minecraft/client/renderer/SubmitNodeStorage;)Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;",
             shift = At.Shift.BEFORE))
-    public void render(final GraphicsResourceAllocator resourceAllocator, final net.minecraft.client.DeltaTracker deltaTracker,
-                       final boolean renderOutline, final CameraRenderState cameraState, final org.joml.Matrix4fc projectionMatrix,
-                       final GpuBufferSlice terrainFog, final Vector4f fogColor, final boolean shouldRenderSky, final CallbackInfo ci) {
+    public void render(final GraphicsResourceAllocator resourceAllocator, final boolean renderOutline,
+                       final CameraRenderState cameraState, final GpuBufferSlice terrainFog, final Vector4f fogColor,
+                       final boolean shouldRenderSky, final boolean consistentDepthRequired, final CallbackInfo ci) {
         final Minecraft minecraft = Minecraft.getInstance();
         EndSeaRenderer.render(minecraft.gameRenderer.mainCamera(), minecraft.gameRenderer);
     }

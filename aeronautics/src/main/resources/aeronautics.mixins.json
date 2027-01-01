@@ -48,11 +48,7 @@
     "ponder.WorldSectionElementImplAccessor",
     "steam_vent.FluidTankTooltipBehaviourMixin",
     "create_sublevel.LocalPlayerBeltMixin",
-    "create_sublevel.ValueBoxMixin",
-    "render.sodium.LevelExtractorMixin",
-    "compat.flywheel.FlywheelCompatAbstractBlockEntityVisualMixin",
-    "compat.flywheel.FlywheelCompatBlockEntityStorageMixin",
-    "compat.flywheel.FlywheelCompatRenderDispatcherMixin"
+    "create_sublevel.ValueBoxMixin"
   ],
   "server": [],
   "injectors": {

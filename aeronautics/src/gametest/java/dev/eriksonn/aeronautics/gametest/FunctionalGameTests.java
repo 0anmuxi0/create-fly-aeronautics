@@ -30,8 +30,6 @@ import dev.ryanhcode.sable.companion.math.Pose3d;
 import dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.LevelExtension;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
-import dev.simulated_team.simulated.index.SimDataComponents;
-import dev.simulated_team.simulated.index.SimItems;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -973,33 +971,6 @@ public final class FunctionalGameTests {
 
             subLevel.markRemoved();
         });
-    }
-
-    @GameTest(maxTicks = 20)
-    public void itemBouncinessUsesTheStackComponent(final GameTestHelper helper) {
-        final BlockPos floor = new BlockPos(2, 1, 2);
-        helper.setBlock(floor, Blocks.STONE);
-        final Vec3 start = Vec3.atBottomCenterOf(helper.absolutePos(floor)).add(0, 1.25, 0);
-        final ItemStack spring = SimItems.SPRING.get().getDefaultInstance();
-        final ItemStack halfBounce = new ItemStack(Items.STICK);
-        halfBounce.set(SimDataComponents.BOUNCINESS, 0.5F);
-        final double springVelocity = landingVelocity(helper, start, spring);
-        final double stickVelocity = landingVelocity(helper, start, halfBounce);
-        final double noBounce = landingVelocity(helper, start, new ItemStack(Items.STICK));
-        helper.assertTrue(springVelocity > 0.7 && stickVelocity > 0.35 && stickVelocity < 0.45
-                        && Math.abs(noBounce) < 1e-6,
-                Component.literal("Unexpected landing velocities (spring, custom stack, plain stack): "
-                        + springVelocity + ", " + stickVelocity + ", " + noBounce));
-        helper.succeed();
-    }
-
-    private static double landingVelocity(final GameTestHelper helper, final Vec3 start, final ItemStack stack) {
-        final ItemEntity entity = new ItemEntity(helper.getLevel(), start.x, start.y, start.z, stack);
-        final Vec3 falling = new Vec3(0, -0.8, 0);
-        entity.setDeltaMovement(falling);
-        entity.move(MoverType.SELF, falling);
-        helper.assertTrue(entity.onGround(), Component.literal("Item did not collide with the test floor"));
-        return entity.getDeltaMovement().y;
     }
 
     private static ServerSubLevel assembleSingleBlock(

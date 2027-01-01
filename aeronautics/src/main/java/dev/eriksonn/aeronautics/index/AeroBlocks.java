@@ -59,7 +59,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.core.Holder;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
 import io.github.fabricators_of_create.porting_lib.models.generators.ConfiguredModel;
 
 import static com.zurrtum.create.foundation.data.ModelGen.customItemModel;
@@ -171,7 +171,7 @@ public class AeroBlocks {
                         .texture("0", p.modLoc("block/envelope_block/envelope_" + colorName))))
                 .loot((p, b) -> p.add(b, p.createSingleItemTable(DYED_ENVELOPE_BLOCKS.get(color))
                         .withPool(p.applyExplosionCondition(AllBlocks.SHAFT, LootPool.lootPool()
-                                .setRolls(ConstantValue.exactly(1))
+                                .setRolls(Holder.direct(new ConstantValue(1)))
                                 .add(LootItem.lootTableItem(AllBlocks.SHAFT))))))
                 .tag(AeroTags.BlockTags.ENVELOPE)
                 .transform(axeOnly())
@@ -368,10 +368,9 @@ public class AeroBlocks {
                     () -> SoundEvents.AMETHYST_BLOCK_FALL)))
             .tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE, AeroTags.BlockTags.LEVITITE)
             .tag(SableTags.ALWAYS_CHUNK_RENDERING)
-            // Since 26.3 chunk render layers are derived from model texture transparency and
-            // no runtime registration exists; declaring translucent here is what makes
-            // RegistrateBlockstateProvider#simpleBlock emit a cube_all model with
-            // force_translucent (otherwise the model is not generated at all).
+            // 26.3 的区块渲染层由模型纹理透明度推导，不再有运行时注册；
+            // 这里声明半透明，RegistrateBlockstateProvider#simpleBlock 才会生成带
+            // force_translucent 的 cube_all 模型（否则该模型根本不会被生成）。
             .addLayer(() -> net.minecraft.client.renderer.rendertype.RenderTypes::translucentMovingBlock)
             .item(BlockItem::new)
             .tag(AeroTags.ItemTags.LEVITITE)
@@ -393,8 +392,7 @@ public class AeroBlocks {
                             () -> SoundEvents.AMETHYST_BLOCK_FALL)))
                     .tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE, AeroTags.BlockTags.LEVITITE)
                     .tag(SableTags.ALWAYS_CHUNK_RENDERING)
-                    // Same as LEVITITE: declaring translucent is what makes the model with
-                    // force_translucent get generated.
+                    // 同 LEVITITE：声明半透明才会生成带 force_translucent 的模型
                     .addLayer(() -> net.minecraft.client.renderer.rendertype.RenderTypes::translucentMovingBlock)
                     .item(BlockItem::new)
                     .tag(AeroTags.ItemTags.LEVITITE)

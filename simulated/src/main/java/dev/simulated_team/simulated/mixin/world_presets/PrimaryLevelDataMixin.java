@@ -26,11 +26,11 @@ public class PrimaryLevelDataMixin implements PrimaryLevelDataExtension {
 
 	private Identifier simulated$worldPresetKey = WorldPresets.NORMAL.identifier();
 
-	// 26.3: PrimaryLevelData.parse no longer takes a WorldOptions parameter - world-gen settings
-	// moved into LevelSettings/external handling; the signature is now (Dynamic, LevelSettings,
-	// SpecialWorldProperty, Lifecycle). setTagData also changed from
-	// (RegistryAccess, CompoundTag, CompoundTag) to (CompoundTag, UUID),
-	// where the root tag is the single CompoundTag (createTag returns it directly).
+	// 26.3: PrimaryLevelData.parse 不再带 WorldOptions 形参 —— 世界生成设置
+	// 已经挪进 LevelSettings/外部处理，现在是 (Dynamic, LevelSettings,
+	// SpecialWorldProperty, Lifecycle)。setTagData 也从
+	// (RegistryAccess, CompoundTag, CompoundTag) 变成了 (CompoundTag, UUID)，
+	// 根标签就是唯一那个 CompoundTag（createTag 直接把它 return 出去）。
 	@Inject(method = "parse", at = @At("RETURN"))
 	private static <T> void simulated$parse(final Dynamic<T> dynamic, final LevelSettings levelSettings, final PrimaryLevelData.SpecialWorldProperty specialWorldProperty, final Lifecycle lifecycle, final CallbackInfoReturnable<PrimaryLevelData> cir) {
 		final DataResult<String> string = dynamic.get(simulated$WORLD_PRESET_KEY).asString();

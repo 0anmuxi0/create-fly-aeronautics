@@ -27,15 +27,15 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 /**
- * Registrate's loot-table callback facade built on the 26.3 + Fabric datagen pipeline.
+ * Registrate 的战利品表回调门面，构建在 26.3 + Fabric 的数据生成管线之上。
  *
- * <p>The 1.21-era {@code LootTableProvider#run(CachedOutput)} is gone: vanilla's
- * {@link net.minecraft.data.loot.LootTableProvider} is now just a
- * {@link net.minecraft.core.registries.SingleRegistryBootstrap} and no longer implements
- * {@link net.minecraft.data.DataProvider}. Fabric keeps the writable entry point
- * {@link FabricLootTableProviderImpl#run}, running each {@link LootType}'s
- * {@link FabricLootTableSubProvider}; this class wires each {@link LootType}'s
- * sub-provider generator into that entry point.</p>
+ * <p>1.21 时代的 {@code LootTableProvider#run(CachedOutput)} 已被移除：vanilla 的
+ * {@link net.minecraft.data.loot.LootTableProvider} 现在只是一个
+ * {@link net.minecraft.core.registries.SingleRegistryBootstrap}，不再实现
+ * {@link net.minecraft.data.DataProvider}。Fabric 保留了可写盘的入口
+ * {@link FabricLootTableProviderImpl#run}，按 {@link ContextKeySet} 逐个运行
+ * {@link FabricLootTableSubProvider}，Registrate 这里就是把每个 {@link LootType}
+ * 对应的子表生成器接进该入口。</p>
  */
 public class RegistrateLootTableProvider implements RegistrateProvider {
 

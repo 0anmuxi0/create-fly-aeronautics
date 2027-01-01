@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.content.blocks.nameplate;
 
+import net.minecraft.world.level.block.entity.SignTextSlot;
 
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
@@ -56,17 +57,6 @@ import java.util.Locale;
 import java.util.function.Predicate;
 
 public class NameplateBlock extends HorizontalDirectionalBlock implements IBE<NameplateBlockEntity>, IWrenchable, BlockSubLevelAssemblyListener {
-
-    // 26.2 backport: the Block base class requires an explicit codec(). The color is a constructor-time field decided at registration;
-    // the codec rebuilds the block via a lambda adapter with the default color.
-    public static final com.mojang.serialization.MapCodec<NameplateBlock> CODEC =
-            net.minecraft.world.level.block.state.BlockBehaviour.simpleCodec(
-                    properties -> new NameplateBlock(properties, (net.minecraft.world.item.DyeColor) null));
-
-    @Override
-    protected com.mojang.serialization.MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
 
     public static final EnumProperty<Position> POSITION = EnumProperty.create("position", Position.class);
 
@@ -187,16 +177,16 @@ public class NameplateBlock extends HorizontalDirectionalBlock implements IBE<Na
 
                     final SignBlockEntity dummySign = new SignBlockEntity(blockPos, Blocks.OAK_SIGN.defaultBlockState());
                     dummySign.setLevel(controller.getLevel());
-                    // 26.2: SignText is mutable as-is (no asMutable/asImmutable); setMessage(line, text) is semantically equivalent to the 26.3 setLine.
-                    SignText text = dummySign.getText(true)
-                            .setMessage(0, Component.literal(controller.getName()))
+                    SignText text = dummySign.getText(SignTextSlot.FRONT).asMutable()
+                            .setLine(0, Component.literal(controller.getName()))
                             .setColor(controller.getTextColor())
-                            .setHasGlowingText(controller.glowing);
-                    dummySign.setText(text, true);
+                            .setTextGlowing(controller.glowing)
+                            .asImmutable();
+                    dummySign.setText(text, SignTextSlot.FRONT);
                     dummySign.setWaxed(controller.waxed);
 
-                    if (signApplicator.canApplyToSign(text, heldItem, player) && signApplicator.tryApplyToSign(controller.getLevel(), dummySign, true, heldItem, player)) {
-                        text = dummySign.getText(true);
+                    if (signApplicator.canApplyToSign(text, heldItem, player) && signApplicator.tryApplyToSign(controller.getLevel(), dummySign, SignTextSlot.FRONT, heldItem, player)) {
+                        text = dummySign.getText(SignTextSlot.FRONT);
                         controller.setTextColor(text.getColor(), true);
                         controller.glowing = text.hasGlowingText();
                         controller.waxed = dummySign.isWaxed();

@@ -8,7 +8,6 @@ import dev.ryanhcode.sable.network.client.ClientSableInterpolationState;
 import dev.ryanhcode.sable.network.packets.ClientboundSableSnapshotDualPacket;
 import dev.ryanhcode.sable.network.packets.ClientboundSableSnapshotInfoDualPacket;
 import dev.ryanhcode.sable.network.packets.tcp.ClientboundFinalizeSubLevelPacket;
-import dev.ryanhcode.sable.network.packets.tcp.ClientboundSableUDPActivationPacket;
 import dev.ryanhcode.sable.network.packets.tcp.ClientboundStartTrackingSubLevelPacket;
 import dev.ryanhcode.sable.network.udp.SableUDPPacket;
 import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
@@ -17,6 +16,7 @@ import dev.simulated_team.simulated.fabric.mixin.flashback.ClientSubLevelContain
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.Minecraft;
+import dev.ryanhcode.sable.network.packets.tcp.ClientboundSableUDPActivationPacket;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundLightUpdatePacket;
@@ -88,8 +88,8 @@ public final class FlashbackCompat {
 
     private static boolean isPlotPacket(Packet<?> packet, ClientSubLevelContainer container) {
         return switch (packet) {
-            case ClientboundLevelChunkWithLightPacket p -> container.inBounds(p.getX(), p.getZ());
-            case ClientboundLightUpdatePacket p -> container.inBounds(p.getX(), p.getZ());
+            case ClientboundLevelChunkWithLightPacket p -> container.inBounds(p.x(), p.z());
+            case ClientboundLightUpdatePacket p -> container.inBounds(p.x(), p.z());
             case ClientboundBlockEntityDataPacket p -> container.inBounds(p.getPos());
             case ClientboundBlockUpdatePacket p -> container.inBounds(p.getPos());
             case ClientboundBlockEventPacket p -> container.inBounds(p.getPos());

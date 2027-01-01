@@ -21,7 +21,7 @@ public abstract class StructureTemplateMixin {
             method = "createEntityIgnoreException",
             at = @At(
                     value = "INVOKE",
-                    // 26.3: EntitySpawnReason became EntitySpawnRequest on this path
+                    // 26.3: EntitySpawnReason 在这条路径上换成了 EntitySpawnRequest
                     target = "Lnet/minecraft/world/entity/EntityType;create(Lnet/minecraft/world/level/storage/ValueInput;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/EntitySpawnRequest;)Ljava/util/Optional;"
             )
     )

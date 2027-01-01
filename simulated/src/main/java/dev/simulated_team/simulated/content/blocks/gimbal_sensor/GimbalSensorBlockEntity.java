@@ -387,22 +387,9 @@ public class GimbalSensorBlockEntity extends SmartBlockEntity implements IHaveGo
         @Override
         public void setValueSettings(final Player player, final ValueSettings valueSetting, final boolean ctrlHeld) {
             final int value = Math.max(0, valueSetting.value());
-            final boolean different = !valueSetting.equals(this.getValueSettings());
-            dev.simulated_team.simulated.Simulated.LOGGER.info(
-                    "[gimbal-diag] setValueSettings incoming(row={}, value={}) current(row={}, value={}) different={} lastSide={} primary={} secondary={}",
-                    valueSetting.row(), valueSetting.value(),
-                    this.getValueSettings().row(), this.getValueSettings().value(),
-                    different, this.lastSide, this.primaryValue, this.secondaryValue);
-            if (different) {
-                this.setValue(valueSetting.row() == 0 ? -value : value);
-            }
-            dev.simulated_team.simulated.Simulated.LOGGER.info(
-                    "[gimbal-diag] after setValueSettings -> primary={} secondary={} getValue={} getValueSettings={}",
-                    this.primaryValue, this.secondaryValue, this.getValue(),
-                    this.getValueSettings());
+            if (!valueSetting.equals(this.getValueSettings()))
+            this.setValue(valueSetting.row() == 0 ? -value : value);
         }
-
-
 
         @Override
         public ValueSettings getValueSettings() {
@@ -456,9 +443,6 @@ public class GimbalSensorBlockEntity extends SmartBlockEntity implements IHaveGo
         }
 
         public void setValue(int value) {
-            dev.simulated_team.simulated.Simulated.LOGGER.info(
-                    "[gimbal-diag] setValue(raw={}) min={} max={} currentGetValue={} isPrimaryAxis={} lastSide={}",
-                    value, this.min, this.max, this.getValue(), this.isPrimaryAxis(), this.lastSide);
             value = Mth.clamp(value, this.min, this.max);
             if (value == this.getValue())
                 return;
@@ -508,16 +492,7 @@ public class GimbalSensorBlockEntity extends SmartBlockEntity implements IHaveGo
             if (offset == null)
                 return false;
 
-            final boolean hit = localHit.distanceTo(offset) < this.scale / 1.5f;
-            if (hit) {
-                // 服务端在处理 ValueSettingsPacket 时会用 testHit 校验玩家到底指在哪个值框上；
-                // 1.21.1 只在客户端渲染时通过 fromSide() 更新 lastSide，服务端永远停在 NORTH，
-                // 于是 setValueSettings 里的 isPrimaryAxis() 恒为同一个结果 —— 玩家滑的如果是
-                // 另一个轴向的值框，服务端会把值写进另一条轴的字段，看起来就是「滑完值不变」。
-                // 这里在命中时把 lastSide 也同步过来，服务端就能写对轴（修复姿态传感器）。
-                this.be.axisBehaviour.lastSide = this.direction;
-            }
-            return hit;
+            return localHit.distanceTo(offset) < this.scale / 1.5f;
         }
 
     }

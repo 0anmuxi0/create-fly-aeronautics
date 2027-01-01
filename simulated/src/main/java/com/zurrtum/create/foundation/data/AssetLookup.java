@@ -23,8 +23,8 @@ public final class AssetLookup {
     }
 
     /**
-     * The item's own partial model: the item model extends {@code item/<name>/item}
-     * (see {@code assets/offroad/models/item/small_tire.json} for ground truth).
+     * 物品自己的 partial 模型：物品模型继承 {@code item/<name>/item}
+     * （真值见 {@code assets/offroad/models/item/small_tire.json}）。
      */
     public static <T extends Item> NonNullBiConsumer<DataGenContext<Item, T>, RegistrateItemModelProvider> itemModelWithPartials() {
         return (ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("item/" + ctx.getName() + "/item"));

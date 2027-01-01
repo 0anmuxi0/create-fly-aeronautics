@@ -2,9 +2,6 @@ package dev.eriksonn.aeronautics;
 
 import com.zurrtum.create.client.AllBlockEntityBehaviours;
 import com.zurrtum.create.client.content.kinetics.base.SingleAxisRotatingVisual;
-import com.zurrtum.create.client.AllModels;
-import com.zurrtum.create.client.infrastructure.model.CTModel;
-import com.zurrtum.create.client.foundation.block.connected.SimpleCTBehaviour;
 import com.zurrtum.create.client.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.audio.KineticAudioBehaviour;
 import com.zurrtum.create.client.foundation.item.ItemDescription;
@@ -19,7 +16,6 @@ import dev.eriksonn.aeronautics.content.blocks.propeller.small.wooden.WoodenProp
 import dev.eriksonn.aeronautics.index.AeroClickInteractions;
 import dev.eriksonn.aeronautics.index.AeroBlockEntityTypes;
 import dev.eriksonn.aeronautics.index.AeroBlocks;
-import dev.eriksonn.aeronautics.index.AeroSpriteShift;
 import dev.eriksonn.aeronautics.index.AeroPartialModels;
 import dev.eriksonn.aeronautics.index.client.AeroClientRegistries;
 import dev.eriksonn.aeronautics.index.client.AeroRenderTypes;
@@ -33,10 +29,9 @@ import dev.simulated_team.simulated.compat.create.SableSubLevelRendererCompat;
 
 public class AeronauticsClient {
     public static void init() {
-        dev.eriksonn.aeronautics.compat.flywheel.FlywheelCompat.initWhitelist();
         AeroRenderTypes.init();
+        // 热气球受热区 / 热空气 overlay 的渲染入口（26.2 已有，26.3 补齐）
         ClientBalloonEffectRenderer.init();
-        registerCTBehaviours();
         registerBlockEntityBehaviours();
         registerVisuals();
         registerSableImmediateRenderers();
@@ -54,20 +49,6 @@ public class AeronauticsClient {
         AeroPartialModels.init();
         AeroSituationalMusic.init();
         AeroClickInteractions.init();
-    }
-
-    /**
-     * Hooks Create-style connected textures (CT) onto levitite blocks.
-     * Uses Create 26.2's generic mechanism: AllModels.register stores the
-     * (BlockState, UnbakedRoot) -> UnbakedRoot factory in a static ALL map, and Create's
-     * BlockStateModelLoaderMixin looks that map up by Block during model loading and wraps
-     * the unbaked model (works for any mod's blocks). After wrapping in CTModel, the
-     * force_translucent property of the underlying cube_all model is preserved as-is.
-     */
-    private static void registerCTBehaviours() {
-        AllModels.register(AeroBlocks.LEVITITE.get(), CTModel.of(new SimpleCTBehaviour(AeroSpriteShift.LEVITITE)));
-        AllModels.register(AeroBlocks.PEARLESCENT_LEVITITE.get(),
-                CTModel.of(new SimpleCTBehaviour(AeroSpriteShift.PEARLESCENT_LEVITITE)));
     }
 
     private static void registerSableImmediateRenderers() {

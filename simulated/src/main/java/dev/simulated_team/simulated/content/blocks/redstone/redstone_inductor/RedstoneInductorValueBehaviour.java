@@ -1,6 +1,5 @@
 package dev.simulated_team.simulated.content.blocks.redstone.redstone_inductor;
 
-import com.google.common.collect.ImmutableList;
 import com.zurrtum.create.foundation.blockEntity.behaviour.ValueSettings;
 
 import dev.simulated_team.simulated.compat.create.ScrollValueBehaviour;
@@ -8,7 +7,6 @@ import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.ValueSettingsHandleBehaviour;
 import dev.simulated_team.simulated.compat.create.ValueBoxTransform;
 import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
-import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -25,21 +23,7 @@ public class RedstoneInductorValueBehaviour extends ScrollValueBehaviour impleme
 
     @Override
     public ValueSettingsBoard createBoard(final Player player, final BlockHitResult hitResult) {
-        // Three-row pad matching the 1.21.1 multiplier semantics in setValueSettings:
-        // row 0 = ticks (x1), row 1 = seconds (x20), row 2 = minutes (x1200).
-        // The generic single-row board stuffed the full 0..72000 range into one bar
-        // (~100000px wide) and ran far off screen.
-        return new ValueSettingsBoard(
-                label,
-                max,
-                10,
-                ImmutableList.of(
-                        Component.literal("\u27f3").withStyle(net.minecraft.ChatFormatting.BOLD),
-                        Component.literal("s").withStyle(net.minecraft.ChatFormatting.BOLD),
-                        Component.literal("m").withStyle(net.minecraft.ChatFormatting.BOLD)
-                ),
-                new ValueSettingsFormatter()
-        );
+        return super.createBoard(player, hitResult);
     }
 
     @Override

@@ -80,11 +80,9 @@ public final class LevititeRenderer {
     private static final Map<ClientSubLevel, Map<Long, List<BlockPos>>> SUB_CACHE = new HashMap<>();
 
     private static final List<Long> SWEEP_QUEUE = new ArrayList<>();
-    private static ClientLevel cachedLevel;
     private static int sweepCursor;
     private static int lastCenterChunkX = Integer.MIN_VALUE;
     private static int lastCenterChunkZ = Integer.MIN_VALUE;
-    private static int lastChunkRadius = -1;
 
     private static boolean listenerRegistered;
     private static boolean disabled;
@@ -103,15 +101,10 @@ public final class LevititeRenderer {
         final Minecraft minecraft = Minecraft.getInstance();
         final ClientLevel level = minecraft.level;
         final LocalPlayer player = minecraft.player;
-        if (cachedLevel != level) {
-            cachedLevel = level;
+        if (level == null || player == null || !LevititeShaderManager.isEnabled()) {
             MAIN_CACHE.clear();
             SUB_CACHE.clear();
             SWEEP_QUEUE.clear();
-            lastChunkRadius = -1;
-            tickCounter = 0;
-        }
-        if (level == null || player == null || !LevititeShaderManager.isEnabled()) {
             return;
         }
 
@@ -170,7 +163,7 @@ public final class LevititeRenderer {
     private static void submit(final LevelRenderContext context) {
         final Minecraft minecraft = Minecraft.getInstance();
         final ClientLevel level = minecraft.level;
-        if (level == null || cachedLevel != level || !LevititeShaderManager.isEnabled()) {
+        if (level == null || !LevititeShaderManager.isEnabled()) {
             return;
         }
 
@@ -263,7 +256,7 @@ public final class LevititeRenderer {
                 if (distanceSq > BASE_RADIUS * BASE_RADIUS) {
                     continue;
                 }
-                addIfLevitite(blocks, level, pos, null, distanceSq);
+                blocks.add(new RenderBlock(pos, null, distanceSq, isPearlescent(level, pos)));
             }
         }
 
@@ -271,7 +264,7 @@ public final class LevititeRenderer {
         for (final Map.Entry<ClientSubLevel, Map<Long, List<BlockPos>>> entry : SUB_CACHE.entrySet()) {
             final ClientSubLevel subLevel = entry.getKey();
             final SubLevelRenderData renderData = subLevel.getRenderData();
-            if (subLevel.isRemoved() || renderData == null) {
+            if (renderData == null) {
                 continue;
             }
             final Vector3dc anchor = subLevel.renderPose().position();
@@ -285,7 +278,8 @@ public final class LevititeRenderer {
             final ClientLevel plotLevel = subLevel.getLevel();
             for (final List<BlockPos> positions : entry.getValue().values()) {
                 for (final BlockPos pos : positions) {
-                    addIfLevitite(blocks, plotLevel, pos, subLevel, shipDistanceSq);
+                    blocks.add(new RenderBlock(pos, subLevel, shipDistanceSq,
+                            isPearlescent(plotLevel, pos)));
                 }
             }
         }
@@ -297,13 +291,8 @@ public final class LevititeRenderer {
         return blocks;
     }
 
-    private static void addIfLevitite(final List<RenderBlock> blocks, final ClientLevel level,
-                                      final BlockPos pos, final ClientSubLevel subLevel, final double distanceSq) {
-        // A broken block must stop rendering even before the incremental scan revisits its chunk.
-        final BlockState state = level.getBlockState(pos);
-        if (isLevitite(state)) {
-            blocks.add(new RenderBlock(pos, subLevel, distanceSq, state.is(AeroBlocks.PEARLESCENT_LEVITITE.get())));
-        }
+    private static boolean isPearlescent(final ClientLevel level, final BlockPos pos) {
+        return level.getBlockState(pos).is(AeroBlocks.PEARLESCENT_LEVITITE.get());
     }
 
     private static boolean isLevitite(final BlockState state) {
@@ -312,10 +301,9 @@ public final class LevititeRenderer {
 
     private static void sweepMainWorld(final Minecraft minecraft, final ClientLevel level, final ChunkPos center) {
         final int radius = Math.min(minecraft.options.renderDistance().get(), MAX_CHUNK_RADIUS);
-        if (center.x() != lastCenterChunkX || center.z() != lastCenterChunkZ || radius != lastChunkRadius) {
+        if (center.x() != lastCenterChunkX || center.z() != lastCenterChunkZ) {
             lastCenterChunkX = center.x();
             lastCenterChunkZ = center.z();
-            lastChunkRadius = radius;
             SWEEP_QUEUE.clear();
             sweepCursor = 0;
             for (int dx = -radius; dx <= radius; dx++) {
@@ -324,8 +312,8 @@ public final class LevititeRenderer {
                 }
             }
             MAIN_CACHE.keySet().removeIf(key ->
-                    Math.abs(ChunkPos.getX(key) - center.x()) > radius
-                            || Math.abs(ChunkPos.getZ(key) - center.z()) > radius);
+                    Math.abs(ChunkPos.getX(key) - center.x()) > radius + 1
+                            || Math.abs(ChunkPos.getZ(key) - center.z()) > radius + 1);
         }
 
         for (int i = 0; i < CHUNKS_PER_TICK && !SWEEP_QUEUE.isEmpty(); i++) {

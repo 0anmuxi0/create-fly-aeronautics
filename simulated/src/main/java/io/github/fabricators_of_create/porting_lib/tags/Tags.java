@@ -6,7 +6,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
 /**
- * Porting-Lib has no 26.3 version; local stub (only the convention tags this project actually uses).
+ * Porting-Lib 没有 26.3 版本，本地桩实现（仅保留项目实际用到的约定标签）。
  */
 public final class Tags {
     private Tags() {

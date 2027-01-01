@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.client.AllPartialModels;
 import com.zurrtum.create.content.contraptions.bearing.BearingBlock;
 import dev.simulated_team.simulated.compat.create.KineticBlockEntityRenderer;
-import dev.simulated_team.simulated.compat.create.SableSubLevelCompat;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
 import dev.simulated_team.simulated.index.SimPartialModels;
 import com.zurrtum.create.catnip.math.AngleHelper;
@@ -25,14 +24,7 @@ public class TorsionSpringRenderer extends KineticBlockEntityRenderer<TorsionSpr
 
     @Override
     protected void renderSafe(final TorsionSpringBlockEntity be, final float partialTicks, final PoseStack ms, final SubmitNodeCollector buffer, final int light, final int overlay) {
-        // 26.2 Sable sub levels reuse the vanilla BER pipeline, but a sub-level BE reports
-        // the parent world as its owner, so supportsVisualization stays true there. The
-        // parent-world Flywheel visual is positioned in plot space and never visible on
-        // the physical structure; draw the dynamic parts for sub-level BEs instead.
-        boolean inSub = SableSubLevelCompat.isInSubLevel(be);
-        dev.simulated_team.simulated.Simulated.LOGGER.info("[tsr-diag] renderSafe level={} inSub={} supportsViz={}", be.getLevel(), inSub, VisualizationManager.supportsVisualization(be.getLevel()));
-        if (VisualizationManager.supportsVisualization(be.getLevel()) && !isRenderingInSubLevel()
-                && !inSub) {
+        if (VisualizationManager.supportsVisualization(be.getLevel()) && !isRenderingInSubLevel()) {
             return;
         }
 

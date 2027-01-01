@@ -9,24 +9,14 @@ import java.util.List;
 import java.util.Set;
 
 public final class AeroMixinPlugin implements IMixinConfigPlugin {
-    private static final String SABLE_CREATE_FLYWHEEL_MIXIN =
-            "dev/ryanhcode/sable/mixin/compatibility/create/FlywheelCompatBlockEntityStorageMixin.class";
-
     private boolean sodiumPresent;
     private boolean irisPresent;
-    private boolean sableProvidesCreateFlywheel;
 
     @Override
     public void onLoad(final String mixinPackage) {
         final FabricLoader loader = FabricLoader.getInstance();
         this.sodiumPresent = loader.isModLoaded("sodium");
         this.irisPresent = loader.isModLoaded("iris");
-        // Let the bundled Sable adapter own the embedding when it is available and enabled.
-        this.sableProvidesCreateFlywheel = loader.isModLoaded("create")
-                && Boolean.parseBoolean(System.getProperty("sable.flywheelCompat", "true"))
-                && loader.getModContainer("sable")
-                        .flatMap(sable -> sable.findPath(SABLE_CREATE_FLYWHEEL_MIXIN))
-                        .isPresent();
     }
 
     @Override
@@ -36,10 +26,6 @@ public final class AeroMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(final String targetClassName, final String mixinClassName) {
-        if (mixinClassName.startsWith("dev.eriksonn.aeronautics.mixin.compat.flywheel.")) {
-            return !this.sableProvidesCreateFlywheel
-                    && Boolean.parseBoolean(System.getProperty("aeronautics.flywheelCompat", "true"));
-        }
         if (mixinClassName.startsWith("dev.eriksonn.aeronautics.mixin.render.vanilla")) {
             return !this.sodiumPresent;
         }

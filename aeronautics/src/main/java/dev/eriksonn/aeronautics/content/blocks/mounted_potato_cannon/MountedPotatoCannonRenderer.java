@@ -6,7 +6,6 @@ import com.zurrtum.create.content.kinetics.base.DirectionalAxisKineticBlock;
 import dev.simulated_team.simulated.compat.create.KineticBlockEntityRenderer;
 import dev.simulated_team.simulated.compat.create.FilteringRenderer;
 import dev.simulated_team.simulated.compat.create.SafeBlockEntityRenderer;
-import dev.simulated_team.simulated.compat.create.SableSubLevelCompat;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
 import com.zurrtum.create.client.flywheel.lib.transform.PoseTransformStack;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
@@ -42,11 +41,7 @@ public class MountedPotatoCannonRenderer extends SafeBlockEntityRenderer<Mounted
 
 	private void renderComponents(final MountedPotatoCannonBlockEntity be, final float partialTicks, final PoseStack ms, final SubmitNodeCollector buffer, final int light, final int overlay) {
 
-		// See SableSubLevelCompat: the kinetic-parts branch must also run for sub-level
-		// BEs; their owner level is the parent world, so the supportsVisualization check
-		// alone would skip them while the Flywheel visual is invisible on the structure.
-		final boolean drawParts = isRenderingInSubLevel() || !VisualizationManager.supportsVisualization(be.getLevel())
-				|| SableSubLevelCompat.isInSubLevel(be);
+		final boolean drawParts = isRenderingInSubLevel() || !VisualizationManager.supportsVisualization(be.getLevel());
 		if (drawParts) {
 			KineticBlockEntityRenderer.renderRotatingKineticBlock(be, this.getRenderedBlockState(be), ms, buffer, light);
 		}

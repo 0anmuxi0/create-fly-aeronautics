@@ -33,14 +33,6 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 public class RedstoneAccumulatorBlock extends AbstractDiodeBlock implements IBE<RedstoneAccumulatorBlockEntity>, CommonRedstoneBlock {
-
-    // 26.2 backport: the Block base class requires an explicit codec() (auto-handled by the registration framework from 26.3 on).
-    public static final com.mojang.serialization.MapCodec<RedstoneAccumulatorBlock> CODEC = net.minecraft.world.level.block.state.BlockBehaviour.simpleCodec(RedstoneAccumulatorBlock::new);
-
-    @Override
-    protected com.mojang.serialization.MapCodec<? extends DiodeBlock> codec() {
-        return CODEC;
-    }
     public static BooleanProperty POWERING = BooleanProperty.create("powering");
     public static BooleanProperty SIDE_POWERED = BooleanProperty.create("side_powered");
     public static BooleanProperty INVERTED = BlockStateProperties.INVERTED;

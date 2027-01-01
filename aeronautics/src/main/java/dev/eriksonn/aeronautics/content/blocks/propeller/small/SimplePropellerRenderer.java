@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.zurrtum.create.client.AllPartialModels;
 import com.zurrtum.create.content.contraptions.bearing.BearingBlock;
 import dev.simulated_team.simulated.compat.create.KineticBlockEntityRenderer;
-import dev.simulated_team.simulated.compat.create.SableSubLevelCompat;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.catnip.math.AngleHelper;
@@ -27,10 +26,7 @@ public abstract class SimplePropellerRenderer<T extends BasePropellerBlockEntity
 
     @Override
     public void renderSafe(final T be, final float partialTicks, final PoseStack ms, final SubmitNodeCollector buffer, final int light, final int overlay) {
-        // See SableSubLevelCompat: sub-level BEs must draw their dynamic parts even
-        // though their owner level is the parent world (Flywheel visual is invisible there).
-        if (VisualizationManager.supportsVisualization(be.getLevel()) && !isRenderingInSubLevel()
-                && !SableSubLevelCompat.isInSubLevel(be)) {
+        if (VisualizationManager.supportsVisualization(be.getLevel()) && !isRenderingInSubLevel()) {
             return;
         }
 

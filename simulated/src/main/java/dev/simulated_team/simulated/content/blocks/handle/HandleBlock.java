@@ -39,17 +39,6 @@ import static net.minecraft.core.Direction.Axis.Y;
 
 public class HandleBlock extends AbstractDirectionalAxisBlock implements IBE<HandleBlockEntity>, IWrenchable {
 
-    // 26.2 backport: the Block base class requires an explicit codec(). HandleBlock's color/variant are
-    // constructor-time fields decided at the SimBlocks registration site; the codec rebuilds the block via a lambda adapter with the default variant.
-    public static final com.mojang.serialization.MapCodec<HandleBlock> CODEC =
-            net.minecraft.world.level.block.state.BlockBehaviour.simpleCodec(
-                    properties -> new HandleBlock(properties, null, Variant.IRON));
-
-    @Override
-    protected com.mojang.serialization.MapCodec<? extends DirectionalBlock> codec() {
-        return CODEC;
-    }
-
 
     private static final HandleShaper SHAPER = HandleShaper.make();
 

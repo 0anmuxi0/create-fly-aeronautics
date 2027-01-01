@@ -16,9 +16,8 @@ public class HoneyGlueRenderer extends EntityRenderer<HoneyGlueEntity> {
 		return Identifier.parse("");
 	}
 
-	// 26.2: shouldRender takes five args (no partialTick).
 	@Override
-	public boolean shouldRender(final HoneyGlueEntity entity, final Frustum frustum, final double x, final double y, final double z) {
+	public boolean shouldRender(final HoneyGlueEntity entity, final Frustum frustum, final double x, final double y, final double z, final float partialTick) {
 		return false;
 	}
 

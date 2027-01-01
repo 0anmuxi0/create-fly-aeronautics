@@ -36,14 +36,6 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.item.ItemStackTemplate;
 
 public class AbsorberBlock extends HorizontalDirectionalBlock implements IBE<AbsorberBlockEntity>, IWrenchable {
-
-    // 26.2 backport: the Block base class requires an explicit codec() (auto-handled by the registration framework from 26.3 on).
-    public static final com.mojang.serialization.MapCodec<AbsorberBlock> CODEC = net.minecraft.world.level.block.state.BlockBehaviour.simpleCodec(AbsorberBlock::new);
-
-    @Override
-    protected com.mojang.serialization.MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final BooleanProperty WET = BooleanProperty.create("wet");
     public static final net.minecraft.world.level.block.state.properties.Property<Direction> HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;

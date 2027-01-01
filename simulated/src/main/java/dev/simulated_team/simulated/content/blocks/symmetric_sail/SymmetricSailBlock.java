@@ -160,10 +160,13 @@ public class SymmetricSailBlock extends RotatedPillarBlock implements IWrenchabl
 
     @Override
     public void fallOn(final Level level, final BlockState state, final BlockPos pos, final Entity entity, final double fallDistance) {
-        // 26.2: no dedicated bounceOn hook (split out in 26.3); merge the bounce logic into fallOn (SlimeBlock pattern),
-        // keeping the fall-damage negation semantics (super.fallOn receives 0).
+        super.fallOn(level, state, pos, entity, 0);
+    }
+
+    @Override
+    public void bounceOn(final Level level, final BlockState state, final BlockPos pos, final Entity entity, final double fallDistance) {
         if (entity.isSuppressingBounce()) {
-            super.fallOn(level, state, pos, entity, 0);
+            super.bounceOn(level, state, pos, entity, fallDistance);
         } else {
             this.bounce(entity);
         }

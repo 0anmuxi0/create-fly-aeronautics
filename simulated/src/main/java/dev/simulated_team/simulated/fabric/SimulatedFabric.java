@@ -35,8 +35,6 @@ public final class SimulatedFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         FabricSimConfigService.register();
-        // 26.2 bridge: write the burn times / compost probabilities collected at Registrate build time back into vanilla registries
-        new RegistrateFuelCompostBridge().onInitialize();
         Simulated.init();
 
         FabricSimParticleTypes.register();
@@ -47,8 +45,6 @@ public final class SimulatedFabric implements ModInitializer {
         SimArmInteractions.init();
 
         Simulated.getRegistrate().register();
-        // Fabric block API lookups need the registered block entity types.
-        dev.simulated_team.simulated.service.SimModCompatibilityService.initLoaded();
         TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Simulated.path("main_tab"),
                 CreativeModeTab.builder(null, -1)
                         .title(Component.translatable("itemGroup." + Simulated.MOD_ID + ".group"))
@@ -61,9 +57,9 @@ public final class SimulatedFabric implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 SimCommand.register(dispatcher, registryAccess));
 
-        // The 26.3 CHUNK_LOAD event already carries a newChunk flag (true for generated chunks,
-        // false for disk-loaded ones), equivalent to the old CHUNK_LOAD + CHUNK_GENERATE pair;
-        // registering CHUNK_GENERATE as well would fire the handler twice.
+        // 26.3 的 CHUNK_LOAD 已经带上了 newChunk 标记（生成出的区块为 true、
+        // 从磁盘读回的为 false），等价于旧版 CHUNK_LOAD + CHUNK_GENERATE 的组合，
+        // 再注册 CHUNK_GENERATE 会导致重复触发。
         ServerChunkEvents.CHUNK_LOAD.register(SimulatedCommonEvents::onChunkLoad);
         ServerTickEvents.END_LEVEL_TICK.register(SimulatedCommonEvents::onServerTickEnd);
         ServerLifecycleEvents.SERVER_STARTED.register(server ->

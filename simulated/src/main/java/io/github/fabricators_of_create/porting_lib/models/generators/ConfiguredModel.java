@@ -5,7 +5,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.core.Direction;
 
 /**
- * Porting-Lib has no 26.3 version; local stub.
+ * Porting-Lib 没有 26.3 版本，本地桩实现。
  */
 public class ConfiguredModel implements IGeneratedBlockState {
     public ModelFile model;
@@ -123,8 +123,8 @@ public class ConfiguredModel implements IGeneratedBlockState {
         }
 
         /**
-         * Hands the accumulated {@link ConfiguredModel} to the owner (the multipart PartBuilder)
-         * for recording, then returns the owner so further conditions can be chained.
+         * 把当前累积的 {@link ConfiguredModel} 交给 owner（多重方块状态的 PartBuilder）
+         * 记录下来，再返回 owner 以便继续链式写 condition。
          */
         public T addModel() {
             if (this.onAddModel != null) {

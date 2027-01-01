@@ -28,14 +28,6 @@ import org.jetbrains.annotations.NotNull;
 
 public class PhysicsAssemblerBlock extends FaceAttachedHorizontalDirectionalBlock implements IBE<PhysicsAssemblerBlockEntity>, IWrenchable, BlockSubLevelAssemblyListener {
 
-    // 26.2 backport: the Block base class requires an explicit codec() (auto-handled by the registration framework from 26.3 on).
-    public static final com.mojang.serialization.MapCodec<PhysicsAssemblerBlock> CODEC = net.minecraft.world.level.block.state.BlockBehaviour.simpleCodec(PhysicsAssemblerBlock::new);
-
-    @Override
-    protected com.mojang.serialization.MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
-
     public PhysicsAssemblerBlock(final Properties properties) {
         super(properties);
     }

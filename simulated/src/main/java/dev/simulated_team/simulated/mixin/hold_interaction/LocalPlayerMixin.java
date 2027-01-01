@@ -1,13 +1,13 @@
 package dev.simulated_team.simulated.mixin.hold_interaction;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.authlib.GameProfile;
 import dev.simulated_team.simulated.util.hold_interaction.HoldInteractionManager;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Input;
-import org.objectweb.asm.Opcodes;
+import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -26,14 +26,8 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer {
         }
     }
 
-    @ModifyExpressionValue(method = "tick", at = @At(value = "FIELD", opcode = Opcodes.GETFIELD,
-            target = "Lnet/minecraft/client/player/ClientInput;keyPresses:Lnet/minecraft/world/entity/player/Input;"), require = 3, allow = 3)
-    private Input simulated$filterShiftForServer(final Input input) {
-        // Use the same filtered input for comparison, transmission, and lastSentInput.
-        // Leave the raw key state available to the active hold interaction.
-        if (!input.shift() || HoldInteractionManager.canCrouch()) {
-            return input;
-        }
-        return new Input(input.forward(), input.backward(), input.left(), input.right(), input.jump(), false, input.sprint());
+    @WrapOperation(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Input;shift()Z", ordinal = 0))
+    private boolean simulated$shhhhDontTellTheServer(final Input instance, final Operation<Boolean> original) {
+        return original.call(instance) && HoldInteractionManager.canCrouch();
     }
 }

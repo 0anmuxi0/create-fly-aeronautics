@@ -10,7 +10,7 @@
 | Simulated | `simulated` | 载具装配、机械交互与物理系统 |
 | Offroad | `offroad` | 轮组及地面载具部件 |
 
-当前分支以 Minecraft **26.2** 为目标，使用 **JDK 25**、**Fabric Loader 0.19.5** 和 **Fabric API 0.161.0+26.2**。测试依赖包括 Create Fly **6.0.9-2**、Sable **3.0.0** 的 26.2 Fabric 构件、ForgeConfigAPIPort **26.2.1** Fabric 版及 Team Reborn Energy **5.0.0**。Sable 是外置依赖，不随整合包提供。
+当前分支的模组版本为 **1.3.0**，目标是 Minecraft **26.3**，需要 **JDK 25**。构建使用 **Fabric Loader 0.19.5**、**Fabric API 0.161.0+26.3**、Create Fly **6.0.9-2** 的 26.3 Fabric 构件、Sable **3.0.0** 的 26.3 Fabric 构件、ForgeConfigAPIPort **26.3.1** Fabric 版及 Team Reborn Energy **5.0.0**。Sable 是外置依赖，不嵌入整合 JAR。
 
 ## 构建与回归
 
@@ -20,7 +20,9 @@ python3 tools/fetch_dev_dependencies.py
 ./gradlew build :aeronautics:gametestClasses
 ```
 
-Windows 可使用 `.\gradlew.bat`。源码仓库不附带原版资源，CI 构建仅用于源码验证，不是可安装的完整发行包。在具备获授权原版资源的本地工作树，`build4In1Jar` 任务把上述三个模块打进一个 JAR，位于 `build/libs/`；安装时仍需提供 Sable 和其他外置依赖。
+Windows 可使用 `.\gradlew.bat`。此快照只发布源码：不包含原版 `assets/`，包括美术、音效、音乐和 Ponder NBT，也不包含依赖 JAR（Gradle Wrapper 除外）。CI 只验证构建和测试类编译；它生成的 JAR 不是可安装的完整发行包，也不验证专用服务器。
+
+在具备获授权原版资源的本地工作树，名称沿用历史叫法的 `build4In1Jar` 任务将上述三个模块打进一个 JAR，输出到 `build/libs/`；安装时仍需提供 Sable 和其他外置依赖。
 
 渲染、游戏内功能和 Flashback 验证见 [本地回归说明](docs/LOCAL-REGRESSION.md)；分支规则见 [贡献指南](CONTRIBUTING.md)。
 

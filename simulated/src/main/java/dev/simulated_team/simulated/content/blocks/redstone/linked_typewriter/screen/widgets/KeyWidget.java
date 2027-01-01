@@ -109,6 +109,6 @@ public class KeyWidget extends AbstractSimiWidget {
     }
 
     private Component keyName() {
-        return InputConstants.Type.KEYSYM.getOrCreate(this.keyCode).getDisplayName();
+        return InputConstants.Type.KEYBOARD.getOrCreate(this.keyCode).getDisplayName();
     }
 }

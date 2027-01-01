@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.client.AllPartialModels;
 import com.zurrtum.create.content.contraptions.bearing.BearingBlock;
 import dev.simulated_team.simulated.compat.create.KineticBlockEntityRenderer;
-import dev.simulated_team.simulated.compat.create.SableSubLevelCompat;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import dev.eriksonn.aeronautics.index.AeroPartialModels;
@@ -30,10 +29,7 @@ public class GyroscopicPropellerBearingRenderer extends KineticBlockEntityRender
 
     @Override
     protected void renderSafe(final GyroscopicPropellerBearingBlockEntity be, final float partialTicks, final PoseStack ms, final SubmitNodeCollector buffer, final int light, final int overlay) {
-        // See SableSubLevelCompat: sub-level BEs must draw their dynamic parts even
-        // though their owner level is the parent world (Flywheel visual is invisible there).
-        if (VisualizationManager.supportsVisualization(be.getLevel()) && !isRenderingInSubLevel()
-                && !SableSubLevelCompat.isInSubLevel(be)) return;
+        if (VisualizationManager.supportsVisualization(be.getLevel()) && !isRenderingInSubLevel()) return;
 
         super.renderSafe(be, partialTicks, ms, buffer, light, overlay);
 

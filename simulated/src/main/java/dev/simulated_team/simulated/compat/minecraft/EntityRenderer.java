@@ -57,8 +57,10 @@ public abstract class EntityRenderer<T extends Entity>
 
     public abstract Identifier getTextureLocation(T entity);
 
-        // 26.2: shouldRender(T, Frustum, double, double, double) has no partialTick parameter;
-        // the default implementation semantics match the 26.3 version, so no override is needed.
+    @Override
+    public boolean shouldRender(final T entity, final Frustum frustum, final double x, final double y, final double z, final float partialTick) {
+        return super.shouldRender(entity, frustum, x, y, z, partialTick);
+    }
 
     public static class RenderState<T extends Entity> extends EntityRenderState {
         private T entity;

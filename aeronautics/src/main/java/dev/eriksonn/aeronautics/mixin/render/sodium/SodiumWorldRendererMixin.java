@@ -1,18 +1,4 @@
-// ============================================================================
-// 【未编译 / 未注册 —— 死代码，请勿直接启用】
-//
-// 本文件被 gradle/fabric-module.gradle 的 sourceSets exclude 排除，且未列入任何
-// *.mixins.json。它面向的注入点在当前 Minecraft 版本已不存在（详见下方各类注释）。
-//
-// 要重新启用它，必须依次完成：
-//   1. 把注入点迁移到当前版本的等价 API（26.x 的 SubmitNodeCollector / RenderPipeline /
-//      ShaderManager + UniformValue 体系，而非旧的 ShaderInstance / renderSectionLayer）；
-//   2. 从 gradle exclude 清单中删除对应行；
-//   3. 在 aeronautics.mixins.json 中注册；
-//   4. 跑 runProductionClientSmoke 实机验证。
-//
-// 直接取消 exclude 而不做 1，会因 defaultRequire: 1 触发 InvalidInjectionException 并崩溃。
-// ============================================================================
+// [未编译/未注册] 旧 API 参考实现，请勿直接取消 exclude 或注册。
 // AUDIT-B-M1: drawChunkLayer 须按分支适配；26.3 额外包含 RenderPass/OitStage，着色器状态改用 ShaderManager。
 package dev.eriksonn.aeronautics.mixin.render.sodium;
 

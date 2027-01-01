@@ -30,7 +30,7 @@ public abstract class ValueBoxMixin {
     @Unique
     private final Quaternionf aeronautics$orientationStorage = new Quaternionf();
 
-    // 26.3: ValueBox.render(...) was renamed/rewritten as submit(Minecraft, PoseStack, SubmitNodeCollector, Vec3, float)
+    // 26.3: ValueBox.render(...) 已改名/改写为 submit(Minecraft, PoseStack, SubmitNodeCollector, Vec3, float)
     @WrapOperation(
             method = "submit",
             at = @At(
@@ -70,7 +70,7 @@ public abstract class ValueBoxMixin {
                 physicalOrigin.y - camera.y,
                 physicalOrigin.z - camera.z
         );
-        poseStack.mulPose(this.aeronautics$orientationStorage.set(pose.orientation()));
+        poseStack.rotate(this.aeronautics$orientationStorage.set(pose.orientation()));
         poseStack.scale(
                 (float) pose.scale().x(),
                 (float) pose.scale().y(),

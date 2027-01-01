@@ -30,22 +30,8 @@ public class SmartBlockEntityRenderer<T extends net.minecraft.world.level.block.
     public void extractRenderState(final T blockEntity, final RenderState<T> state, final float partialTicks, final Vec3 cameraPos,
                                    @Nullable final ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
         BlockEntityRenderState.extractBase(blockEntity, state, crumblingOverlay);
-        // Sable's sub-level BER extraction (LevelExtractorMixin) passes a physical world-space cameraPos,
-        // while state.blockPos is still a plot coordinate (~ +-20M). Create's SmartBlockEntityRenderer
-        // uses cameraPos.distanceToSqr(centerOf(blockPos)) for link/filter render-distance checks;
-        // （LinkRenderer.getLinkRenderState / FilteringRenderer.getFilterRenderState），
-        // a physical camera vs a plot block coordinate reaches ~40M, beyond filterItemRenderDistance,
-        // so the frequency-slot/filter item RenderState becomes null - the slot frame (Outliner path) still draws,
-        // but the item icon does not. Transform the camera back into plot space before handing off to Create's extraction.
-        Vec3 effectiveCamera = cameraPos;
-        final dev.ryanhcode.sable.sublevel.SubLevel subLevel =
-                dev.ryanhcode.sable.Sable.HELPER.getContaining(blockEntity);
-        if (subLevel instanceof final dev.ryanhcode.sable.sublevel.ClientSubLevel clientSubLevel) {
-            effectiveCamera = clientSubLevel.renderPose(partialTicks)
-                    .transformPositionInverse(cameraPos);
-        }
         if (blockEntity instanceof final com.zurrtum.create.foundation.blockEntity.SmartBlockEntity smartBlockEntity) {
-            createRenderer.extractRenderState(smartBlockEntity, state.createState, partialTicks, effectiveCamera, crumblingOverlay);
+            createRenderer.extractRenderState(smartBlockEntity, state.createState, partialTicks, cameraPos, crumblingOverlay);
         }
         state.blockEntity = blockEntity;
         state.partialTicks = partialTicks;

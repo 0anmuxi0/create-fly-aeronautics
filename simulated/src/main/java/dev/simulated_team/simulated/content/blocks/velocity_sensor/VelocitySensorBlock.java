@@ -21,14 +21,6 @@ import org.jetbrains.annotations.Nullable;
 
 public class VelocitySensorBlock extends AbstractDirectionalAxisBlock implements IBE<VelocitySensorBlockEntity>, CommonRedstoneBlock {
 
-    // 26.2 backport: the Block base class requires an explicit codec() (auto-handled by the registration framework from 26.3 on).
-    public static final com.mojang.serialization.MapCodec<VelocitySensorBlock> CODEC = net.minecraft.world.level.block.state.BlockBehaviour.simpleCodec(VelocitySensorBlock::new);
-
-    @Override
-    protected com.mojang.serialization.MapCodec<? extends DirectionalBlock> codec() {
-        return CODEC;
-    }
-
     /**
      * 0 == unpowered, 1 == powered along positive axis, 2 == powered along negative axis
      */

@@ -13,17 +13,17 @@ import java.time.Instant;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Turns "the game froze without any log output" into locatable evidence.
+ * 把"游戏卡死但没有任何日志"变成可定位的证据。
  *
- * <p>When a freeze happens, the client log quietly stops at its last line - whether the render thread
- * is stuck in a loop, blocked on a lock, or the integrated server is dragging the whole client down,
- * log4j writes nothing. This watchdog uses a heartbeat counter (incremented by client ticks) to
- * check whether the render thread still advances. After {@link #STALL_SECONDS} seconds without a tick,
- * the game is considered frozen and all thread stacks plus state are written to
- * {@code logs/render-stall-<timestamp>.txt}, with a WARN in the log pointing at that file.
+ * <p>玩家报告"世界卡住、日志里什么都没有"时，客户端日志只是安静地停在最后一行 ——
+ * 无论是渲染线程陷进死循环、卡在锁上，还是集成服务器把整个客户端拖住，
+ * log4j 都不会写出任何东西。这个看门狗用一个心跳计数器（由客户端 tick 递增）
+ * 判断渲染线程是否还在推进；连续 {@link #STALL_SECONDS} 秒没有任何 tick，
+ * 就认为游戏已经卡死，把全部线程栈连同状态写进
+ * {@code logs/render-stall-<时间戳>.txt}，并在日志里打一条 WARN 指向该文件。
  *
- * <p>IO happens only on a real stall; during normal play every {@link #POLL_MILLIS} seconds just reads one
- * {@code AtomicLong}, so it is safe to keep enabled.
+ * <p>只有真正停滞时才有 IO 开销，正常游玩时每 {@link #POLL_MILLIS} 秒只读一个
+ * {@code AtomicLong}，可以放心常开。
  */
 public final class RenderStallWatchdog {
 
@@ -31,27 +31,27 @@ public final class RenderStallWatchdog {
 
     private static final long POLL_MILLIS = 5_000L;
     /**
-     * Stall duration before declaring a freeze. Generous margin for resource reloads and terrain loading.
-     * Shorten with {@code -Dsimulated.renderStallSeconds=N} to grab thread stacks faster while reproducing.
+     * 判定卡死的停滞时长。给资源重载、地形加载这类正常长耗时留足余量。
+     * 可用 {@code -Dsimulated.renderStallSeconds=N} 调短，方便复现时更快拿到线程栈。
      */
     private static final long STALL_SECONDS = Long.getLong("simulated.renderStallSeconds", 90L);
     /**
-     * Warm-up window after startup, skipping the normal busyness of world loading and mod init.
-     * Shorten with {@code -Dsimulated.renderStallWarmupSeconds=N}.
+     * 启动后先观察这么长时间，避开世界加载/模组初始化期的正常忙碌。
+     * 可用 {@code -Dsimulated.renderStallWarmupSeconds=N} 调短。
      */
     private static final long WARMUP_SECONDS = Long.getLong("simulated.renderStallWarmupSeconds", 60L);
-    /** Dump only once per freeze so thread dumps cannot flood the disk. */
+    /** 同一次卡死只落盘一次，避免线程转储把磁盘写爆。 */
     private static final long DUMP_COOLDOWN_MILLIS = 300_000L;
 
     private static final AtomicLong TICKS = new AtomicLong();
-    /** The render thread, recorded by the client init thread - in MC that is the render thread itself. */
+    /** 渲染线程。由客户端初始化线程记录 —— 在 MC 里就是渲染线程本身。 */
     private static volatile Thread renderThread;
     private static volatile boolean started;
 
     private RenderStallWatchdog() {
     }
 
-    /** Invoked by {@code ClientTickEvents.END_CLIENT_TICK}; ticks stopping means the render thread stopped advancing. */
+    /** 由 {@code ClientTickEvents.END_CLIENT_TICK} 调用；tick 停止即渲染线程停止推进。 */
     public static void onClientTick() {
         TICKS.incrementAndGet();
     }
@@ -122,16 +122,16 @@ public final class RenderStallWatchdog {
             final StringBuilder report = new StringBuilder(16_384);
             report.append("Simulated render stall report\n")
                     .append("=============================\n")
-                    .append("The render thread has advanced no client tick for ").append(stalledSeconds).append(" seconds.\n")
-                    .append("Render thread: ").append(render == null ? "?" : render.getName())
+                    .append("渲染线程已经 ").append(stalledSeconds).append(" 秒没有推进任何客户端 tick。\n")
+                    .append("渲染线程: ").append(render == null ? "?" : render.getName())
                     .append(" (").append(renderState).append(")\n")
-                    .append("Generated: ").append(Instant.now()).append('\n')
-                    .append("Please provide this file together with logs/latest.log.\n\n");
+                    .append("生成时间: ").append(Instant.now()).append('\n')
+                    .append("请把这个文件和 logs/latest.log 一起提供。\n\n");
 
-            report.append("---- Render thread stack ----\n");
+            report.append("---- 渲染线程栈 ----\n");
             appendThread(report, render, infos);
 
-            report.append("\n---- All threads ----\n");
+            report.append("\n---- 全部线程 ----\n");
             for (final ThreadInfo info : infos) {
                 if (info == null || (render != null && info.getThreadId() == render.threadId())) {
                     continue;
@@ -141,9 +141,9 @@ public final class RenderStallWatchdog {
 
             Files.writeString(target, report.toString());
 
-            // WARN, not ERROR: a freeze is not a mod exception and the production smoke test must not treat
-            // an ERROR in the log as failure (that check only whitelists Realms / user properties).
-            // The full path is logged so players can send it along with latest.log without browsing folders.
+            // WARN 而不是 ERROR：卡死本身不是模组异常，也不该让生产的冒烟测试把日志
+            // 里的 ERROR 当成失败（那个检查只放行 Realms / user properties 两类）。
+            // 路径写全，玩家即使不翻文件目录也能把它连同 latest.log 一起发出来。
             LOGGER.warn("Render thread stalled for {}s; thread dump written to {}",
                     stalledSeconds, target.toAbsolutePath());
         } catch (final Throwable t) {
@@ -156,7 +156,7 @@ public final class RenderStallWatchdog {
             if (info == null) {
                 continue;
             }
-            // With render != null only the render thread dump is printed; null means "dump all".
+            // render != null 时只挑出渲染线程那一份；为 null 表示"打印全部"。
             if (render != null && info.getThreadId() != render.threadId()) {
                 continue;
             }

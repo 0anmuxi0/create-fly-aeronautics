@@ -4,9 +4,9 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| `create-fly-26.2-6.0.9-2.jar` | Create Fly Fabric 26.2 |
-| `ForgeConfigAPIPort-v26.2.1-mc26.2.x-Fabric.jar` | Fabric 适配版；相同发布号的其他加载器构件不可替换 |
-| `sable-fabric-26.2-3.0.0.jar` | Sable Fabric 26.2 独立运行时；不嵌入本项目的整合 JAR |
+| `create-fly-26.3-6.0.9-2.jar` | Create Fly Fabric 26.3 |
+| `forgeconfigapiport-fabric-26.3.1.jar` | Fabric 适配版；相同发布号的其他加载器构件不可替换 |
+| `sable-fabric-26.3-3.0.0.jar` | Sable Fabric 26.3 独立运行时；不嵌入本项目的整合 JAR |
 
 发布下载来源见 [Sable Fly 的固定依赖发行](https://github.com/0anmuxi0/sable-fly/releases/tag/dev-deps-26x)。本地若使用另一份同名 Sable JAR，必须记录它的具体 SHA-256；版本字符串相同不代表实现或回归结果相同。
 

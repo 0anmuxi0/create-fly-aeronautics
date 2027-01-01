@@ -6,19 +6,20 @@ import net.minecraft.server.level.ServerLevel;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Client-only server access entry point, letting {@link FabricSimItemService} fall back to the integrated
- * server when no logical server exists (e.g. Ponder scenes in the main menu).
+ * 客户端专属的服务端访问入口，供 {@link FabricSimItemService} 在没有逻辑服务器时
+ * （例如主菜单里的 Ponder 场景）回退到集成服务器。
  *
- * <p><b>Why a separate class:</b> {@code FabricSimItemService} is a resident class registered from the public entry point,
- * so dedicated servers load and <b>verify</b> it too. It used to inline
- * {@code Minecraft.getInstance().getSingleplayerServer()}; verifying that
- * {@code IntegratedServer <: MinecraftServer} forced loading of {@code net.minecraft.client.server.IntegratedServer},
- * which does not exist on the server - the link failed with
- * {@code NoClassDefFoundError}, crashing the SERVER_STARTED event and preventing dedicated servers from starting.
+ * <p><b>为什么必须单独成类：</b>{@code FabricSimItemService} 是公共入口注册的常驻类，
+ * 专用服务器同样会加载并<b>校验</b>它。原先它内联了
+ * {@code Minecraft.getInstance().getSingleplayerServer()}，验证器要判定
+ * {@code IntegratedServer <: MinecraftServer}，就会去加载服务端不存在的
+ * {@code net.minecraft.client.server.IntegratedServer}，链接失败抛
+ * {@code NoClassDefFoundError} —— 结果是 {@code SERVER_STARTED} 一进就崩、
+ * 专用服务器起不来（生产 smoke 测试抓到的 {@code crash-2026-10-16_17.28.42-server}）。
  *
- * <p>After moving the call into this standalone class, {@code FabricSimItemService}'s bytecode contains no client types,
- * servers link it fine, and this class only loads when the client branch actually reaches the {@code invokestatic},
- * so dedicated servers never touch it.
+ * <p>把这个调用挪进独立类之后，{@code FabricSimItemService} 的字节码里不再出现任何客户端类型，
+ * 服务端链接它毫无问题；而本类只有在客户端分支真的执行到 {@code invokestatic} 时才会被加载，
+ * 专用服务器永远不会碰到。
  */
 final class ClientServerAccess {
 

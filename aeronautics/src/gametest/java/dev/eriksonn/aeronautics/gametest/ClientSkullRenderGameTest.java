@@ -5,7 +5,6 @@ import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
 import dev.ryanhcode.sable.companion.math.BoundingBox3i;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
-import dev.simulated_team.simulated.content.physics_staff.PhysicsStaffServerHandler;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -87,7 +86,6 @@ public final class ClientSkullRenderGameTest implements FabricClientGameTest {
 
             context.waitTicks(5);
             context.takeScreenshot("vanilla-heads-inside-substructure");
-            System.out.println("AERONAUTICS_RENDERED_SUBSTRUCTURE_SKULLS count=" + HEADS.size());
         } finally {
             context.runOnClient(client -> {
                 observing = false;
@@ -115,11 +113,6 @@ public final class ClientSkullRenderGameTest implements FabricClientGameTest {
                 assembledBlocks,
                 new BoundingBox3i(supportStart, supportStart.east(HEADS.size() - 1).above())
         );
-        // Hold the structure and camera in the same relative pose while shader and mod stacks initialize.
-        final PhysicsStaffServerHandler staff = PhysicsStaffServerHandler.get(level);
-        if (!staff.isLocked(subLevel)) {
-            staff.toggleLock(subLevel.getUniqueId());
-        }
         final BlockPos plotHeadStart = subLevel.getPlot()
                 .getCenterBlock()
                 .west(HEADS.size() / 2)
