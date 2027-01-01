@@ -1,0 +1,56 @@
+package dev.simulated_team.simulated.content.blocks.swivel_bearing;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.zurrtum.create.content.kinetics.base.IRotate;
+import dev.simulated_team.simulated.compat.create.KineticBlockEntityRenderer;
+import dev.simulated_team.simulated.compat.create.SableSubLevelCompat;
+import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
+import dev.simulated_team.simulated.index.SimPartialModels;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.BlockState;
+
+public class SwivelBearingRenderer extends KineticBlockEntityRenderer<SwivelBearingBlockEntity> {
+
+    public SwivelBearingRenderer(final BlockEntityRendererProvider.Context context) {
+        super(context);
+    }
+
+    @Override
+    protected void renderSafe(final SwivelBearingBlockEntity be, final float partialTicks, final PoseStack ms, final SubmitNodeCollector buffer, final int light, final int overlay) {
+        // See SableSubLevelCompat: sub-level BEs must draw their dynamic parts even
+        // though their owner level is the parent world (Flywheel visual is invisible there).
+        if (VisualizationManager.supportsVisualization(be.getLevel()) && !isRenderingInSubLevel()
+                && !SableSubLevelCompat.isInSubLevel(be)) {
+            return;
+        }
+
+        super.renderSafe(be, partialTicks, ms, buffer, light, overlay);
+
+        final BlockState state = be.getBlockState();
+        final Direction.Axis axis = ((IRotate) state.getBlock()).getRotationAxis(state);
+
+        final SuperByteBuffer cogwheel = kineticRotationTransform(
+                CachedBuffers.partialFacingVertical(SimPartialModels.SWIVEL_BEARING_COG, state, state.getValue(SwivelBearingBlock.FACING).getOpposite()),
+                be.getExtraKinetics(),
+                axis,
+                getAngleForBe(be.getExtraKinetics(), be.getBlockPos(), axis),
+                light);
+
+        cogwheel.submit(ms, buffer);
+        if (!be.isAssembled()) {
+            renderRotatingBuffer(be, CachedBuffers.partialFacing(SimPartialModels.SHAFT_SIXTEENTH, state, state.getValue(SwivelBearingBlock.FACING)), ms, buffer, light);
+        }
+    }
+
+    @Override
+    protected SuperByteBuffer getRotatedModel(final SwivelBearingBlockEntity be, final BlockState state) {
+        return CachedBuffers.partialFacing(SimPartialModels.SHAFT_SIXTEENTH, state, state.getValue(SwivelBearingBlock.FACING).getOpposite());
+    }
+}

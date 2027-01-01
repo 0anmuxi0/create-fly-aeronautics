@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "create:transmitter",
+    "B": "#c:plates/iron",
+    "C": "create:brass_casing"
+  },
+  "pattern": [
+    "A",
+    "B",
+    "C"
+  ],
+  "result": {
+    "id": "simulated:directional_linked_receiver"
+  }
+}

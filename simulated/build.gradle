@@ -1,0 +1,31 @@
+plugins {
+    id 'java-library'
+    id 'net.fabricmc.fabric-loom'
+}
+
+apply from: rootProject.file('gradle/fabric-module.gradle')
+
+loom {
+    runs {
+        datagen {
+            inherit client
+            name = 'Simulated Fabric Data Generation'
+            runDir = 'runs/datagen'
+            vmArg '-Dfabric-api.datagen'
+            vmArg "-Dfabric-api.datagen.output-dir=${file('src/generated/resources').absolutePath}"
+            vmArg '-Dfabric-api.datagen.modid=simulated'
+        }
+    }
+}
+
+
+dependencies {
+    include(implementation("teamreborn:energy:${energy_version}"))
+}
+
+tasks.register("printCompileCp") {
+    doLast {
+        def cp = sourceSets.main.compileClasspath.files.collect { it.absolutePath }
+        new File("/tmp/opencode/compilecp.txt").text = cp.join("\n")
+    }
+}

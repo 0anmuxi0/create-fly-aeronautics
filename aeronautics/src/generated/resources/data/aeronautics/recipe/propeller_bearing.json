@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "#minecraft:wooden_slabs",
+    "B": "create:brass_casing",
+    "S": "#c:plates/iron"
+  },
+  "pattern": [
+    " A ",
+    " S ",
+    " B "
+  ],
+  "result": {
+    "id": "aeronautics:propeller_bearing"
+  }
+}
