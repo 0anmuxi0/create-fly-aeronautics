@@ -8,7 +8,6 @@ import com.mojang.blaze3d.platform.BlendFactor;
 import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import dev.eriksonn.aeronautics.Aeronautics;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -97,7 +96,7 @@ public final class AeroRenderTypes {
     }
 
     private static RenderPipeline burnerFlamePipeline(final String name) {
-        return RenderPipelines.register(RenderPipeline.builder()
+        return RenderPipeline.builder()
                 .withLocation(Aeronautics.path("pipeline/" + name))
                 .withVertexShader(Aeronautics.path("core/burner_flame"))
                 .withFragmentShader(Aeronautics.path("core/burner_flame"))
@@ -108,7 +107,7 @@ public final class AeroRenderTypes {
                 .withCull(false)
                 .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
                 .withPrimitiveTopology(PrimitiveTopology.QUADS)
-                .build());
+                .build();
     }
 
     private static RenderSetup burnerFlameState(final RenderPipeline pipeline) {
@@ -124,7 +123,7 @@ public final class AeroRenderTypes {
     }
 
     public static void init() {
-        // Force pipeline registration before Minecraft's first shader reload.
+        // These optional pipelines are compiled on demand, not by the required shader reload.
     }
 
     public static RenderType burnerFlame() {
@@ -140,7 +139,7 @@ public final class AeroRenderTypes {
     }
 
     private static RenderPipeline levititePipeline(final String name, final BlendFunction blend) {
-        return RenderPipelines.register(RenderPipeline.builder()
+        return RenderPipeline.builder()
                 .withLocation(Aeronautics.path("pipeline/" + name))
                 .withVertexShader(Aeronautics.path("core/levitite"))
                 .withFragmentShader(Aeronautics.path("core/levitite"))
@@ -152,11 +151,11 @@ public final class AeroRenderTypes {
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
                 .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)
                 .withPrimitiveTopology(PrimitiveTopology.QUADS)
-                .build());
+                .build();
     }
 
     private static RenderPipeline levititeGhostPipeline(final String name) {
-        return RenderPipelines.register(RenderPipeline.builder()
+        return RenderPipeline.builder()
                 .withLocation(Aeronautics.path("pipeline/" + name))
                 .withVertexShader(Aeronautics.path("core/" + name))
                 .withFragmentShader(Aeronautics.path("core/" + name))
@@ -168,7 +167,7 @@ public final class AeroRenderTypes {
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
                 .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)
                 .withPrimitiveTopology(PrimitiveTopology.QUADS)
-                .build());
+                .build();
     }
 
     private static RenderType levititeState(final String name, final RenderPipeline pipeline,

@@ -5,6 +5,7 @@ import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.eriksonn.aeronautics.index.client.AeroRenderTypes;
+import dev.simulated_team.simulated.client.render.OptionalShaderPipeline;
 import dev.simulated_team.simulated.content.physics_staff.OptionalShaderMods;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
@@ -86,6 +87,9 @@ public final class IrisBurnerFlameRenderQueue {
         modelViewStack.pushMatrix();
 
         try {
+            if (!OptionalShaderPipeline.isReady(AeroRenderTypes.irisCompositeBurnerFlame().pipeline())) {
+                return;
+            }
             modelViewStack.identity();
             RenderSystem.setProjectionMatrix(worldProjection, worldProjectionType);
             RenderSystem.setShaderFog(fog);

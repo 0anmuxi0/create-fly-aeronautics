@@ -7,18 +7,19 @@ import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderPassDescriptor;
 import com.mojang.blaze3d.pipeline.BindGroupLayout;
-import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
 import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.shaders.ShaderType;
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTextureView;
+import dev.simulated_team.simulated.client.render.OptionalShaderPipeline;
 import foundry.veil.api.client.render.framebuffer.AdvancedFbo;
 import foundry.veil.api.client.render.shader.program.ShaderProgram;
 import foundry.veil.api.client.render.shader.uniform.ShaderUniform;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.ShaderManager;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -52,7 +53,8 @@ public final class PostPipeline {
 
     private final Map<String, GpuBuffer> uniformBuffers = new HashMap<>();
     private ShaderProgram program;
-    private boolean missingPipelineLogged;
+    private String vertexSource;
+    private String fragmentSource;
 
     public PostPipeline(final PostPipelineSpec spec) {
         this.spec = spec;
@@ -73,7 +75,7 @@ public final class PostPipeline {
         final Identifier shader = Identifier.fromNamespaceAndPath(
                 spec.location().getNamespace(), "post/" + spec.location().getPath());
 
-        this.pipeline = RenderPipelines.register(RenderPipeline.builder()
+        this.pipeline = RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath(
                         spec.location().getNamespace(), "pipeline/post/" + spec.location().getPath()))
                 .withVertexShader(shader)
@@ -83,7 +85,7 @@ public final class PostPipeline {
                 .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
                 .withCull(false)
                 .withPrimitiveTopology(com.mojang.blaze3d.PrimitiveTopology.TRIANGLES)
-                .build());
+                .build();
     }
 
     public Identifier location() {
@@ -92,6 +94,10 @@ public final class PostPipeline {
 
     public PostPipelineSpec spec() {
         return this.spec;
+    }
+
+    public boolean isReady() {
+        return OptionalShaderPipeline.isReady(this.pipeline);
     }
 
     /**
@@ -116,6 +122,9 @@ public final class PostPipeline {
 
     /** Records and executes the full-screen pass for the framebuffers bound in {@code context}. */
     public void run(final Context context, final boolean clear) {
+        if (!this.isReady()) {
+            return;
+        }
         final AdvancedFbo input = context.getFramebuffer(this.spec.inputFramebuffer());
         final AdvancedFbo output = context.getFramebuffer(this.spec.outputFramebuffer());
         if (input == null || output == null) {
@@ -130,7 +139,8 @@ public final class PostPipeline {
 
         // 26.2: RenderPassDescriptor.create(Supplier) + chained with*Attachment (no Builder)
         RenderPassDescriptor descriptor = RenderPassDescriptor.create(() -> "post/" + this.spec.location())
-                .withColorAttachment(output.colorView(), clear ? Optional.of(CLEAR_COLOR) : Optional.empty());
+                .withColorAttachment(output.colorView(), clear ? Optional.of(CLEAR_COLOR) : Optional.empty())
+                .withRenderArea(new RenderPass.RenderArea(0, 0, output.width(), output.height()));
         if (output.hasDepth()) {
             descriptor = descriptor.withDepthAttachment(output.depthView(),
                     clear ? OptionalDouble.of(1.0) : OptionalDouble.empty());
@@ -204,15 +214,17 @@ public final class PostPipeline {
     }
 
     private ShaderProgram program() {
-        if (this.program == null) {
-            final Identifier shader = Identifier.fromNamespaceAndPath(
-                    this.spec.location().getNamespace(), "post/" + this.spec.location().getPath());
-            try {
-                this.program = ShaderProgram.compile(Minecraft.getInstance().getResourceManager(), shader);
-            } catch (final RuntimeException e) {
-                LOGGER.error("Failed to parse shader for post effect {}", this.spec.location(), e);
-                throw e;
-            }
+        final ShaderManager shaders = Minecraft.getInstance().getShaderManager();
+        final String vertex = shaders.getShader(this.pipeline.getVertexShader(), ShaderType.VERTEX);
+        final String fragment = shaders.getShader(this.pipeline.getFragmentShader(), ShaderType.FRAGMENT);
+        if (vertex != this.vertexSource || fragment != this.fragmentSource) {
+            // A reload can add, replace or remove the shader and its uniform layout.
+            this.program = vertex == null || fragment == null ? null
+                    : ShaderProgram.compile(this.pipeline.getVertexShader(), vertex, fragment);
+            this.vertexSource = vertex;
+            this.fragmentSource = fragment;
+            this.uniformBuffers.values().forEach(GpuBuffer::close);
+            this.uniformBuffers.clear();
         }
         return this.program;
     }

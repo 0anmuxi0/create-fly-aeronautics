@@ -10,6 +10,7 @@ import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.render.SubLevelRenderData;
+import dev.simulated_team.simulated.client.render.OptionalShaderPipeline;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
@@ -214,7 +215,7 @@ public final class LevititeRenderer {
             any = true;
             break;
         }
-        if (!any) {
+        if (!any || !OptionalShaderPipeline.isReady(renderType.pipeline())) {
             return;
         }
 
@@ -474,7 +475,7 @@ public final class LevititeRenderer {
                 continue;
             }
             final float[][] corners = FACE_CORNERS[direction.ordinal()];
-            emitFace(builder, transform, originX, originY, originZ, corners, subdivision, lightU, lightV);
+            emitFace(builder, transform, originX, originY, originZ, direction, corners, subdivision, lightU, lightV);
         }
     }
 
@@ -492,13 +493,17 @@ public final class LevititeRenderer {
 
     private static void emitFace(final VertexConsumer builder, final Matrix4f transform,
                                  final double originX, final double originY, final double originZ,
-                                 final float[][] corners, final int subdivision,
+                                 final Direction direction, final float[][] corners, final int subdivision,
                                  final int lightU, final int lightV) {
         final float[] c0 = corners[0];
         final float[] c1 = corners[1];
         final float[] c2 = corners[2];
         final float[] c3 = corners[3];
         final float step = 1.0f / subdivision;
+        final Vector3f normal = new Vector3f(direction.getStepX(), direction.getStepY(), direction.getStepZ());
+        if (transform != null) {
+            transform.transformDirection(normal).normalize();
+        }
 
         for (int i = 0; i < subdivision; i++) {
             final float u0 = i * step;
@@ -508,13 +513,13 @@ public final class LevititeRenderer {
                 final float v1 = v0 + step;
 
                 addVertex(builder, transform, originX, originY, originZ,
-                        c0, c1, c2, c3, u0, v0, lightU, lightV);
+                        c0, c1, c2, c3, u0, v0, lightU, lightV, normal);
                 addVertex(builder, transform, originX, originY, originZ,
-                        c0, c1, c2, c3, u1, v0, lightU, lightV);
+                        c0, c1, c2, c3, u1, v0, lightU, lightV, normal);
                 addVertex(builder, transform, originX, originY, originZ,
-                        c0, c1, c2, c3, u1, v1, lightU, lightV);
+                        c0, c1, c2, c3, u1, v1, lightU, lightV, normal);
                 addVertex(builder, transform, originX, originY, originZ,
-                        c0, c1, c2, c3, u0, v1, lightU, lightV);
+                        c0, c1, c2, c3, u0, v1, lightU, lightV, normal);
             }
         }
     }
@@ -522,7 +527,7 @@ public final class LevititeRenderer {
     private static void addVertex(final VertexConsumer builder, final Matrix4f transform,
                                   final double originX, final double originY, final double originZ,
                                   final float[] c0, final float[] c1, final float[] c2, final float[] c3,
-                                  final float u, final float v, final int lightU, final int lightV) {
+                                  final float u, final float v, final int lightU, final int lightV, final Vector3f normal) {
         // 双线性插值：p = mix(mix(c0, c3, v), mix(c1, c2, v), u)（与 1.21.1 tesh 一致）
         final float x0 = lerp(c0[0], c3[0], v);
         final float y0 = lerp(c0[1], c3[1], v);
@@ -552,7 +557,9 @@ public final class LevititeRenderer {
         builder.addVertex(px, py, pz)
                 .setColor(1.0f, 1.0f, 1.0f, ANIMATION_PHASE)
                 .setUv(u, v)
-                .setUv2(lightU, lightV);
+                .setUv1(0, 10)
+                .setUv2(lightU, lightV)
+                .setNormal(normal.x(), normal.y(), normal.z());
     }
 
     private static float lerp(final float from, final float to, final float t) {

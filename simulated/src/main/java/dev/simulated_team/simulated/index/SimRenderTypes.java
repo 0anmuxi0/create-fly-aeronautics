@@ -23,15 +23,7 @@ import net.minecraft.resources.Identifier;
 
 public final class SimRenderTypes {
 
-    /**
-     * Forces this class's static initializers to run.
-     *
-     * <p>{@link net.minecraft.client.renderer.RenderPipelines#register} only inserts into a
-     * map, and {@code ShaderManager} reads that map exactly once — during the first resource
-     * reload. A pipeline registered afterwards is never handed to the compiler, so
-     * {@code PipelineCache} has no entry for it and every draw using it is dropped silently.
-     * Call this from the client entrypoint, before that reload happens.
-     */
+    /** Initializes the render types; mod shader pipelines stay out of the required shader list. */
     public static void init() {
     }
 
@@ -195,7 +187,7 @@ public final class SimRenderTypes {
     }
 
     private static RenderPipeline nativeLaserPipeline(final String name, final boolean depthWrite) {
-        return RenderPipelines.register(RenderPipeline.builder()
+        return RenderPipeline.builder()
                 .withLocation(Simulated.path("pipeline/" + name))
                 .withVertexShader(Simulated.path("core/laser"))
                 .withFragmentShader(Simulated.path("core/laser"))
@@ -212,11 +204,11 @@ public final class SimRenderTypes {
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, depthWrite))
                 .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
                 .withPrimitiveTopology(PrimitiveTopology.QUADS)
-                .build());
+                .build();
     }
 
     private static RenderPipeline irisLaserGlowPipeline(final String name) {
-        return RenderPipelines.register(RenderPipeline.builder()
+        return RenderPipeline.builder()
                 .withLocation(Simulated.path("pipeline/" + name))
                 .withVertexShader(Simulated.path("core/laser"))
                 .withFragmentShader(Simulated.path("core/laser"))
@@ -228,11 +220,11 @@ public final class SimRenderTypes {
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
                 .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
                 .withPrimitiveTopology(PrimitiveTopology.QUADS)
-                .build());
+                .build();
     }
 
     private static RenderPipeline mixedLaserPipeline(final String name, final BlendFunction blend) {
-        return RenderPipelines.register(RenderPipeline.builder()
+        return RenderPipeline.builder()
                 .withLocation(Simulated.path("pipeline/" + name))
                 .withVertexShader(Simulated.path("core/laser"))
                 .withFragmentShader(Simulated.path("core/laser"))
@@ -244,7 +236,7 @@ public final class SimRenderTypes {
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
                 .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
                 .withPrimitiveTopology(PrimitiveTopology.QUADS)
-                .build());
+                .build();
     }
 
     private static RenderPipeline terrainPipeline(final String name, final VertexFormat format,

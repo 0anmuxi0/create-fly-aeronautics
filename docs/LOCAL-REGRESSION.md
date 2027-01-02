@@ -11,6 +11,7 @@
 | 额外集成 | `./gradlew :aeronautics:runClientGameTest -PintegrationClientGameTest=true` | JEI、CC: Tweaked、Nature’s Compass、Explorer’s Compass 确认已加载；没有额外的功能用例时只能标记为共存启动通过 |
 | Flashback | `./gradlew :aeronautics:runClientGameTest -PflashbackTestJar=/absolute/path/to/flashback-fabric.jar` | 创建回放、验证子关卡状态及时间跳转、正常退出 |
 | 打包客户端 | `./gradlew :aeronautics:runProductionClientSmoke` | 日志含 `AERONAUTICS_PRODUCTION_CLIENT_SMOKE_OK`，无新增未解释的错误 |
+| 无素材安装包 | `./gradlew verifyAssetlessJar :aeronautics:runAssetlessClientSmoke` | 递归检查外层与两份子 JAR 无 `assets/` 和媒体；裸包启动时不带任何外置资源包 |
 
 Fabric 无头 GameTest 不开放专用服监听。专用服务器冒烟和客户端的专用服场景需先阅读 [Minecraft EULA](https://aka.ms/MinecraftEULA)，仅当操作者同意时分别用 `:aeronautics:runProductionServerSmoke -PacceptMinecraftEula=true` 和 `:aeronautics:runClientGameTest -PacceptMinecraftEula=true`，测试服只绑定 `127.0.0.1`。
 

@@ -1,0 +1,183 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.nio.charset.StandardCharsets
+import java.util.zip.ZipFile
+import java.util.zip.ZipInputStream
+
+def assetlessModules = ['aeronautics', 'simulated', 'offroad']
+def nestedModules = assetlessModules.tail()
+def energyPath = 'META-INF/jars/energy.jar'
+def energy = configurations.detachedConfiguration(dependencies.create("teamreborn:energy:${energy_version}"))
+energy.transitive = false
+def moduleMetadata = { String id -> project(":${id}").layout.buildDirectory.file('resources/main/fabric.mod.json') }
+def filteredMetadata = { String id -> layout.buildDirectory.file("generated/assetless/${id}/fabric.mod.json") }
+def publicModulePath = { String path ->
+    path.endsWith('.class') || path.startsWith('data/') || path.startsWith('META-INF/services/') ||
+            path == 'LICENSE.md' || path.endsWith('.mixins.json') || path.endsWith('.classtweaker') ||
+            path.endsWith('.accesswidener')
+}
+def forbiddenPath = { String path ->
+    def lowered = path.toLowerCase(Locale.ROOT)
+    lowered.split('/').contains('assets') || lowered == 'pack.mcmeta' ||
+            (lowered =~ /\.(ogg|opus|mp3|wav|flac|m4a|aac|mid|midi|png|jpe?g|webp|gif|bmp|tga|dds|svg|zip|mcpack)$/).find()
+}
+
+def metadata = tasks.register('generateAssetlessMetadata') {
+    dependsOn(assetlessModules.collect { ":${it}:processResources" })
+    inputs.files(assetlessModules.collect(moduleMetadata))
+    inputs.files(energy)
+    inputs.property('nestedModules', nestedModules)
+    outputs.files((assetlessModules + 'energy').collect(filteredMetadata))
+    doLast {
+        (assetlessModules + 'energy').each { id ->
+            def input = id == 'energy' ? new ZipFile(energy.singleFile).withCloseable { zip ->
+                zip.getInputStream(zip.getEntry('fabric.mod.json')).withCloseable { new JsonSlurper().parse(it) }
+            } : new JsonSlurper().parse(moduleMetadata(id).get().asFile)
+            input.remove('icon')
+            // Recreate the jar-in-jar declarations from the files this task actually packages.
+            input.remove('jars')
+            if (id == 'aeronautics') {
+                input.jars = nestedModules.collect { [file: "META-INF/jars/${it}.jar"] }
+            } else if (id == 'simulated') {
+                input.jars = [[file: energyPath]]
+            }
+            def output = filteredMetadata(id).get().asFile
+            output.parentFile.mkdirs()
+            output.setText(JsonOutput.prettyPrint(JsonOutput.toJson(input)) + '\n', 'UTF-8')
+        }
+    }
+}
+
+def copyModule = { Jar archive, String id ->
+    archive.dependsOn(metadata, ":${id}:jar")
+    archive.from({ zipTree(project(":${id}").tasks.named('jar', Jar).get().archiveFile.get().asFile) }) {
+        include { details ->
+            details.directory || (publicModulePath(details.path) && !forbiddenPath(details.path))
+        }
+        includeEmptyDirs = false
+    }
+    archive.from(filteredMetadata(id))
+}
+def assetlessEnergy = tasks.register('assetlessEnergyJar', Jar) { archive ->
+    archive.dependsOn(metadata)
+    archive.archiveFileName.set('energy.jar')
+    archive.destinationDirectory.set(layout.buildDirectory.dir('intermediates/assetless-jars'))
+    archive.preserveFileTimestamps = false
+    archive.reproducibleFileOrder = true
+    archive.duplicatesStrategy = DuplicatesStrategy.FAIL
+    archive.from({ zipTree(energy.singleFile) }) { include '**/*.class', 'LICENSE' }
+    archive.from(filteredMetadata('energy'))
+}
+def assetlessNested = nestedModules.collect { id ->
+    tasks.register("assetless${id.capitalize()}Jar", Jar) { archive ->
+        archive.archiveFileName.set("${id}.jar")
+        archive.destinationDirectory.set(layout.buildDirectory.dir('intermediates/assetless-jars'))
+        archive.preserveFileTimestamps = false
+        archive.reproducibleFileOrder = true
+        archive.duplicatesStrategy = DuplicatesStrategy.FAIL
+        copyModule(archive, id)
+        if (id == 'simulated') {
+            archive.from(assetlessEnergy.flatMap { it.archiveFile }) { into 'META-INF/jars' }
+        }
+    }
+}
+
+def assetless = tasks.register('buildAssetlessJar', Jar) { archive ->
+    archive.group = 'build'
+    archive.description = 'Builds the three-mod distribution with no bundled client resources.'
+    archive.archiveFileName.set("createfly-aeronautics-${mod_version}-assetless-fabric+mc${minecraft_version}.jar")
+    archive.destinationDirectory.set(layout.buildDirectory.dir('distributions/assetless'))
+    archive.preserveFileTimestamps = false
+    archive.reproducibleFileOrder = true
+    archive.duplicatesStrategy = DuplicatesStrategy.FAIL
+    copyModule(archive, 'aeronautics')
+    assetlessNested.each { task ->
+        archive.from(task.flatMap { it.archiveFile }) { into 'META-INF/jars' }
+    }
+}
+
+tasks.register('verifyAssetlessJar') {
+    group = 'verification'
+    description = 'Checks module metadata, nested archives and the absence of client resources.'
+    def artifact = assetless.flatMap { it.archiveFile }
+    inputs.file(artifact)
+    dependsOn(assetless)
+    doLast {
+        def exactNested = nestedModules.collect { "META-INF/jars/${it}.jar" }.toSet()
+        def checkEntry = { String path ->
+            if (forbiddenPath(path)) {
+                throw new GradleException("Client resource leaked into distribution: ${path}")
+            }
+        }
+        def checkModule = { Map module, String id, Set<String> expected ->
+            if (module.id != id || module.containsKey('icon') ||
+                    (module.jars ?: []).collect { it.file }.toSet() != expected) {
+                throw new GradleException("Invalid metadata for assetless module ${id}")
+            }
+        }
+        def bytesToJson = { byte[] data -> new JsonSlurper().parseText(new String(data, StandardCharsets.UTF_8)) }
+        final File file = artifact.get().asFile
+        new ZipFile(file).withCloseable { zip ->
+            def names = zip.entries().toList().findAll { !it.directory }.collect { it.name }
+            names.each(checkEntry)
+            if (names.findAll { it.endsWith('.jar') }.toSet() != exactNested) {
+                throw new GradleException('Unexpected nested archive in assetless distribution.')
+            }
+            def mainMetadata = zip.getInputStream(zip.getEntry('fabric.mod.json')).withCloseable { bytesToJson(it.bytes) }
+            checkModule(mainMetadata, 'aeronautics', exactNested)
+            if (!names.contains('LICENSE.md') || !names.any { it.endsWith('.class') } || !names.any { it.startsWith('data/aeronautics/') }) {
+                throw new GradleException('The assetless distribution is missing Aeronautics code, data or its license.')
+            }
+            nestedModules.each { id ->
+                String nestedPath = "META-INF/jars/${id}.jar"
+                new ZipInputStream(zip.getInputStream(zip.getEntry(nestedPath))).withCloseable { nested ->
+                    Map module = null
+                    Set<String> entries = []
+                    boolean foundEnergy = false
+                    for (def entry = nested.nextEntry; entry != null; entry = nested.nextEntry) {
+                        if (!entry.directory) {
+                            checkEntry(entry.name)
+                            if (!entries.add(entry.name)) {
+                                throw new GradleException("Unexpected archive or duplicate in ${nestedPath}: ${entry.name}")
+                            }
+                            if (entry.name.endsWith('.jar')) {
+                                if (id != 'simulated' || entry.name != energyPath) {
+                                    throw new GradleException("Unexpected archive in ${nestedPath}: ${entry.name}")
+                                }
+                                new ZipInputStream(new ByteArrayInputStream(nested.readAllBytes())).withCloseable { jar ->
+                                    Map energyModule = null
+                                    Set<String> libraryNames = []
+                                    for (def lib = jar.nextEntry; lib != null; lib = jar.nextEntry) {
+                                        if (!lib.directory) {
+                                            checkEntry(lib.name)
+                                            if (!libraryNames.add(lib.name) || !(lib.name.endsWith('.class') ||
+                                                    lib.name in ['fabric.mod.json', 'LICENSE', 'META-INF/MANIFEST.MF'])) {
+                                                throw new GradleException("Unexpected content in embedded Energy: ${lib.name}")
+                                            }
+                                            if (lib.name == 'fabric.mod.json') { energyModule = bytesToJson(jar.readAllBytes()) }
+                                        }
+                                    }
+                                    if (energyModule == null || !libraryNames.contains('LICENSE') || !libraryNames.any { it.endsWith('.class') }) {
+                                        throw new GradleException('Embedded Energy is missing metadata, code or license.')
+                                    }
+                                    checkModule(energyModule, 'team_reborn_energy', [] as Set)
+                                }
+                                foundEnergy = true
+                            }
+                            if (entry.name == 'fabric.mod.json') {
+                                module = bytesToJson(nested.readAllBytes())
+                            }
+                        }
+                    }
+                    if (module == null || !entries.contains('LICENSE.md') || !entries.any { it.endsWith('.class') } ||
+                            !entries.any { it.startsWith("data/${id}/") }) {
+                        throw new GradleException("Module ${id} is missing code, data, metadata or its license.")
+                    }
+                    if (id == 'simulated' && !foundEnergy) { throw new GradleException('Simulated is missing the filtered Energy library.') }
+                    checkModule(module, id, id == 'simulated' ? [energyPath] as Set : [] as Set)
+                }
+            }
+        }
+        logger.lifecycle("Verified assetless Aeronautics, Simulated and Offroad: ${file.name}")
+    }
+}

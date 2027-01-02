@@ -1,6 +1,7 @@
 package dev.simulated_team.simulated.content.blocks.lasers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.simulated_team.simulated.client.render.OptionalShaderPipeline;
 import dev.simulated_team.simulated.index.SimRenderTypes;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import org.joml.Matrix4f;
@@ -47,7 +48,9 @@ public final class LateLaserRenderQueue {
 
     public static void drawAfterClouds(final SubmitNodeCollector buffer) {
         try {
-            if (QUEUED_LASERS.isEmpty()) {
+            if (QUEUED_LASERS.isEmpty()
+                    || !OptionalShaderPipeline.isReady(SimRenderTypes.lateLaserAttenuation().pipeline())
+                    || !OptionalShaderPipeline.isReady(SimRenderTypes.lateLaser().pipeline())) {
                 return;
             }
 

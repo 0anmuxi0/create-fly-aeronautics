@@ -13,6 +13,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.simulated_team.simulated.Simulated;
+import dev.simulated_team.simulated.client.render.OptionalShaderPipeline;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Camera;
@@ -21,7 +22,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.blockentity.AbstractEndPortalRenderer;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -94,7 +94,7 @@ public final class EndSeaRenderer {
      * <p>三个采样器：Sampler0 = end_portal 贴图，Sampler1 = 阴影深度，
      * Sampler2 = 阴影强度。</p>
      */
-    private static final RenderPipeline END_SEA_PIPELINE = RenderPipelines.register(RenderPipeline.builder()
+    private static final RenderPipeline END_SEA_PIPELINE = RenderPipeline.builder()
             .withLocation(Simulated.path("pipeline/end_sea"))
             .withVertexShader(Simulated.path("core/end_sea"))
             .withFragmentShader(Simulated.path("core/end_sea"))
@@ -107,7 +107,7 @@ public final class EndSeaRenderer {
             .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
-            .build());
+            .build();
 
     /**
      * 26.2：end portal 贴图移到了 {@code textures/entity/end_portal/end_portal.png}（256×256）。
@@ -215,7 +215,7 @@ public final class EndSeaRenderer {
         }
 
         final EndSeaPhysics physics = EndSeaPhysicsData.of(level);
-        if (physics == null) {
+        if (physics == null || !OptionalShaderPipeline.isReady(END_SEA_PIPELINE)) {
             return;
         }
 

@@ -53,9 +53,14 @@ public final class ShaderProgram {
      * and merges their uniform declarations.
      */
     public static ShaderProgram compile(final ResourceManager resources, final Identifier location) {
+        return compile(location, source(resources, location, VERTEX_EXTENSION),
+                source(resources, location, FRAGMENT_EXTENSION));
+    }
+
+    public static ShaderProgram compile(final Identifier location, final String vertex, final String fragment) {
         final ShaderProgram program = new ShaderProgram(location);
-        program.parse(resources, source(resources, location, VERTEX_EXTENSION));
-        program.parse(resources, source(resources, location, FRAGMENT_EXTENSION));
+        program.parse(vertex);
+        program.parse(fragment);
         return program;
     }
 
@@ -74,7 +79,7 @@ public final class ShaderProgram {
         }
     }
 
-    private void parse(final ResourceManager resources, final String source) {
+    private void parse(final String source) {
         final Matcher samplerMatcher = SAMPLER.matcher(source);
         while (samplerMatcher.find()) {
             this.samplers.add(samplerMatcher.group(3));

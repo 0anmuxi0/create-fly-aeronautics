@@ -103,7 +103,9 @@ tasks.register('build4In1Jar', Jar) {
     }
 }
 
-// The 4in1 bundle is the default deliverable: a plain `gradlew build` must produce it.
+apply from: 'gradle/assetless-release.gradle'
+
+// Keep the full local test bundle available; only buildAssetlessJar is a public release artifact.
 tasks.named('build') {
     dependsOn 'build4In1Jar'
 }

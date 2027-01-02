@@ -20,12 +20,7 @@ public final class PostProcessingManager {
     private final PostPipeline.Context context = new PostPipeline.Context();
 
     /**
-     * Registers an effect.
-     *
-     * <p>The {@link PostPipeline} is built here rather than on first lookup: its constructor
-     * is what calls {@link net.minecraft.client.renderer.RenderPipelines#register}, and
-     * {@code ShaderManager} only compiles the pipelines known to it at the first resource
-     * reload. Deferring past that point leaves the pipeline permanently uncompiled.
+     * Registers an optional effect without requiring its shaders during resource reload.
      */
     public void register(final PostPipelineSpec spec) {
         this.specs.put(spec.location(), spec);
@@ -63,12 +58,10 @@ public final class PostProcessingManager {
      * A {@code null} pipeline means the id was never registered, so there is nothing to run.
      */
     public void runPipeline(@Nullable final PostPipeline pipeline, final boolean clear) {
-        if (pipeline == null) {
-            return;
-        }
-
         try {
-            pipeline.run(this.context, clear);
+            if (pipeline != null) {
+                pipeline.run(this.context, clear);
+            }
         } finally {
             this.context.clearBindings();
         }

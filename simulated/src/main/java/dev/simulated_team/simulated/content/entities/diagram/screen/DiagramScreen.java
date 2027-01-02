@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.content.entities.diagram.screen;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.zurrtum.create.client.foundation.gui.RemovedGuiUtils;
 import dev.ryanhcode.sable.api.math.OrientedBoundingBox3d;
 import dev.ryanhcode.sable.api.physics.force.ForceGroup;
@@ -25,6 +26,7 @@ import foundry.veil.api.client.render.VeilRenderSystem;
 import foundry.veil.api.client.render.framebuffer.AdvancedFbo;
 import foundry.veil.api.client.render.post.PostPipeline;
 import foundry.veil.api.client.render.post.PostProcessingManager;
+import foundry.veil.api.client.render.shader.uniform.ShaderUniform;
 import foundry.veil.api.network.VeilPacketManager;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import com.zurrtum.create.client.catnip.gui.AbstractSimiScreen;
@@ -443,16 +445,28 @@ public class DiagramScreen extends AbstractSimiScreen {
         final PostProcessingManager manager = VeilRenderSystem.renderer().getPostProcessingManager();
         final PostPipeline pipeline = manager.getPipeline(Simulated.path("diagram"));
 
-        if (pipeline != null) {
-            final Color LINE_SHADOW_COLOR = new Color(lineShadowColor);
-            final Color LINE_COLOR = new Color(lineColor);
-
-            pipeline.getUniformSafe("LineColor").setVector((LINE_COLOR.getRed()) / 255.0f, (LINE_COLOR.getGreen()) / 255.0f, (LINE_COLOR.getBlue()) / 255.0f, 1.0f);
-            pipeline.getUniformSafe("LineShadowColor").setVector((LINE_SHADOW_COLOR.getRed()) / 255.0f, (LINE_SHADOW_COLOR.getGreen()) / 255.0f, (LINE_SHADOW_COLOR.getBlue()) / 255.0f, 1.0f);
-            pipeline.getUniformSafe("InSize").setVector(inWidth, inHeight);
-            pipeline.getUniformSafe("PaletteOffset").setFloat(paletteOffset);
-            pipeline.getUniformSafe("FadeScale").setFloat(fadeScale);
+        if (pipeline == null || !pipeline.isReady()) {
+            copyUnfilteredDiagram(fbo, finalFbo);
+            return;
         }
+
+        final ShaderUniform line = pipeline.getUniform("LineColor");
+        final ShaderUniform shadow = pipeline.getUniform("LineShadowColor");
+        final ShaderUniform size = pipeline.getUniform("InSize");
+        final ShaderUniform palette = pipeline.getUniform("PaletteOffset");
+        final ShaderUniform fade = pipeline.getUniform("FadeScale");
+        if (line == null || shadow == null || size == null || palette == null || fade == null) {
+            copyUnfilteredDiagram(fbo, finalFbo);
+            return;
+        }
+
+        final Color lineTint = new Color(lineColor);
+        final Color shadowTint = new Color(lineShadowColor);
+        line.setVector(lineTint.getRed() / 255.0f, lineTint.getGreen() / 255.0f, lineTint.getBlue() / 255.0f, 1.0f);
+        shadow.setVector(shadowTint.getRed() / 255.0f, shadowTint.getGreen() / 255.0f, shadowTint.getBlue() / 255.0f, 1.0f);
+        size.setVector(inWidth, inHeight);
+        palette.setFloat(paletteOffset);
+        fade.setFloat(fadeScale);
 
         final PostPipeline.Context context = manager.getPostPipelineContext();
         context.setFramebuffer(Simulated.path("diagram"), fbo);
@@ -460,6 +474,12 @@ public class DiagramScreen extends AbstractSimiScreen {
         context.setFramebuffer(Simulated.path("diagram_final"), finalFbo);
 
         manager.runPipeline(pipeline, false);
+    }
+
+    private static void copyUnfilteredDiagram(final AdvancedFbo source, final AdvancedFbo destination) {
+        RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(
+                source.target().getColorTexture(), destination.target().getColorTexture(),
+                0, 0, 0, 0, 0, source.width(), source.height());
     }
 
     @Override

@@ -8,8 +8,8 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import dev.eriksonn.aeronautics.Aeronautics;
+import dev.simulated_team.simulated.client.render.OptionalShaderPipeline;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -33,7 +33,7 @@ public final class HotAirOverlayRenderTypes {
     /** 顶/底面熔岩贴图，对应 1.21.1 的 {@code textures/special/lava_still.png}。 */
     public static final Identifier TOP_TEXTURE = Aeronautics.path("textures/special/lava_still.png");
 
-    private static final RenderPipeline PIPELINE = RenderPipelines.register(RenderPipeline.builder()
+    private static final RenderPipeline PIPELINE = RenderPipeline.builder()
             .withLocation(Aeronautics.path("pipeline/hot_air_overlay"))
             .withVertexShader(Aeronautics.path("core/hot_air_overlay"))
             .withFragmentShader(Aeronautics.path("core/hot_air_overlay"))
@@ -51,7 +51,7 @@ public final class HotAirOverlayRenderTypes {
             .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL)
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
-            .build());
+            .build();
 
     private static final RenderType OVERLAY = RenderType.create(
             "aeronautics_hot_air_overlay",
@@ -64,15 +64,8 @@ public final class HotAirOverlayRenderTypes {
     private HotAirOverlayRenderTypes() {
     }
 
-    /**
-     * 触发本类的静态初始化。
-     *
-     * <p>{@link RenderPipelines#register} 只是往映射表里塞一条记录，而
-     * {@code ShaderManager} 只在第一次资源重载时读取这张表；在这之后注册的
-     * pipeline 永远不会进入编译，用到它的绘制会被静默丢弃。所以客户端入口
-     * 必须尽早调用这个方法。</p>
-     */
-    public static void init() {
+    public static boolean isReady() {
+        return OptionalShaderPipeline.isReady(PIPELINE);
     }
 
     public static RenderType overlay() {

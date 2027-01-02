@@ -125,6 +125,24 @@ tasks.register('runProductionClientSmoke', ClientProductionRunTask) {
     }
 }
 
+tasks.register('runAssetlessClientSmoke', ClientProductionRunTask) {
+    group = 'verification'
+    description = 'Starts the verified assetless distribution without a resource pack.'
+    def assetless = rootProject.tasks.named('buildAssetlessJar')
+    dependsOn(rootProject.tasks.named('verifyAssetlessJar'))
+    mods.setFrom(assetless, configurations.productionRuntimeMods.filter { it.name != "energy-${energy_version}.jar" })
+    runDir.set(layout.buildDirectory.dir('production-smoke/assetless-client'))
+    jvmArgs.addAll(productionSmokeJvmArgs)
+    doFirst { prepareProductionSmokeRun(delegate) }
+    doLast {
+        requireProductionSmokeMarker(delegate, 'AERONAUTICS_PRODUCTION_CLIENT_SMOKE_OK', [
+                'Failed to fetch user properties',
+                'Failed to fetch Realms feature flags',
+                'Error while loading the narrator'
+        ])
+    }
+}
+
 apply from: rootProject.file('gradle/ponder-gametest.gradle')
 
 def localClientGameTestMods = providers.gradleProperty('clientGameTestLocalMods').orNull
