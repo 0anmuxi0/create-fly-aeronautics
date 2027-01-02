@@ -2,6 +2,7 @@ package dev.simulated_team.simulated.content.blocks.lasers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.simulated_team.simulated.client.render.OptionalShaderPipeline;
 import dev.simulated_team.simulated.content.physics_staff.OptionalShaderMods;
 import dev.simulated_team.simulated.index.SimRenderTypes;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -55,7 +56,10 @@ public final class IrisLaserRenderQueue {
 
     public static void drawAfterShaderComposite(final SubmitNodeCollector buffer) {
         try {
-            if (!OptionalShaderMods.isShaderPackActive() || QUEUED_LASERS.isEmpty()) {
+            if (!OptionalShaderMods.isShaderPackActive() || QUEUED_LASERS.isEmpty()
+                    || !OptionalShaderPipeline.isReady(SimRenderTypes.irisCompositeLaserGlow().pipeline())
+                    || !OptionalShaderPipeline.isReady(SimRenderTypes.irisCompositeLaserAttenuation().pipeline())
+                    || !OptionalShaderPipeline.isReady(SimRenderTypes.irisCompositeLaser().pipeline())) {
                 return;
             }
 

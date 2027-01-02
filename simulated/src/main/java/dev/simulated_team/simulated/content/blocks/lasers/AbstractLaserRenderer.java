@@ -8,6 +8,7 @@ import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.SubLevelHelper;
 import dev.ryanhcode.sable.util.SableDistUtil;
+import dev.simulated_team.simulated.client.render.OptionalShaderPipeline;
 import dev.simulated_team.simulated.content.physics_staff.OptionalShaderMods;
 import dev.simulated_team.simulated.index.SimRenderTypes;
 import com.zurrtum.create.catnip.data.Couple;
@@ -137,6 +138,9 @@ public abstract class AbstractLaserRenderer<T extends AbstractLaserBlockEntity> 
         }
 
         final RenderType renderType = SimRenderTypes.laser();
+        if (!OptionalShaderPipeline.isReady(renderType.pipeline())) {
+            return;
+        }
         buffer.submitCustomGeometry(pose, renderType, (laserPose, builder) -> {
             final Quaternionf rotationQuat = Axis.ZN.rotationDegrees(90);
             final Matrix4f matrix = new Matrix4f(laserPose.pose());

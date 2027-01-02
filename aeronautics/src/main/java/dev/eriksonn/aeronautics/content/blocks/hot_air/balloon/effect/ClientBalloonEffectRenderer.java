@@ -53,9 +53,6 @@ public final class ClientBalloonEffectRenderer {
         }
         initialized = true;
 
-        // 触发静态初始化：RenderPipelines.register 只在首次资源重载时被 ShaderManager 读取。
-        HotAirOverlayRenderTypes.init();
-
         LevelRenderEvents.COLLECT_SUBMITS.register(ClientBalloonEffectRenderer::collectSubmits);
     }
 
@@ -68,7 +65,7 @@ public final class ClientBalloonEffectRenderer {
         }
 
         final BalloonMap balloonMap = BalloonMap.MAP.get(level);
-        if (balloonMap == null || balloonMap.isEmpty()) {
+        if (balloonMap == null || balloonMap.isEmpty() || !HotAirOverlayRenderTypes.isReady()) {
             return;
         }
 

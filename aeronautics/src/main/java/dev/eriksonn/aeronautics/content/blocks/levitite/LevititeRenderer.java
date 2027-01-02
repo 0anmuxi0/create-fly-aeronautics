@@ -10,6 +10,7 @@ import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.render.SubLevelRenderData;
+import dev.simulated_team.simulated.client.render.OptionalShaderPipeline;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
@@ -214,7 +215,7 @@ public final class LevititeRenderer {
             any = true;
             break;
         }
-        if (!any) {
+        if (!any || !OptionalShaderPipeline.isReady(renderType.pipeline())) {
             return;
         }
 

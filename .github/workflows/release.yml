@@ -1,0 +1,33 @@
+name: Release
+on: [workflow_dispatch] # Manual trigger
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: 25
+          cache: gradle
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Fetch pinned build dependencies
+        run: python3 tools/fetch_dev_dependencies.py
+      - name: Make Gradle Wrapper Executable
+        run: chmod +x ./gradlew
+      - name: Build and verify the assetless Fabric bundle
+        run: ./gradlew verifyAssetlessJar --stacktrace
+      - name: Upload only the verified assetless JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: create-fly-aeronautics-assetless
+          path: build/distributions/assetless/*-assetless-fabric+mc*.jar
+          if-no-files-found: error

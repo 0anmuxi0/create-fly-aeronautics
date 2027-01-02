@@ -44,4 +44,4 @@ jobs:
       - name: Make Gradle Wrapper Executable
         run: chmod +x ./gradlew
       - name: Compile and verify Fabric sources and test fixtures
-        run: ./gradlew build :aeronautics:gametestClasses --stacktrace
+        run: ./gradlew verifyAssetlessJar :aeronautics:gametestClasses --stacktrace

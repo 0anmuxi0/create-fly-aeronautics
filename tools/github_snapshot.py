@@ -12,7 +12,7 @@ ROOT_FILES = {
     "changelog.md", "gradle.properties", "gradlew", "gradlew.bat", "settings.gradle.kts",
 }
 SUPPORT_FILES = {
-    ".github/PULL_REQUEST_TEMPLATE.md", ".github/workflows/gametests.yml",
+    ".github/PULL_REQUEST_TEMPLATE.md", ".github/workflows/gametests.yml", ".github/workflows/release.yml",
     "docs/LOCAL-REGRESSION.md", "libs/README.md", "tools/check_reference_data.py",
     "tools/fetch_dev_dependencies.py", "tools/github_snapshot.py",
 }

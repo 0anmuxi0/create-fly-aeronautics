@@ -6,6 +6,7 @@ import com.mojang.math.Axis;
 import dev.eriksonn.aeronautics.index.AeroPartialModels;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.SubLevel;
+import dev.simulated_team.simulated.client.render.OptionalShaderPipeline;
 import dev.simulated_team.simulated.compat.create.SmartBlockEntityRenderer;
 import dev.simulated_team.simulated.util.SimColors;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
@@ -108,11 +109,15 @@ public class HotAirBurnerRenderer extends SmartBlockEntityRenderer<HotAirBurnerB
         if (IrisBurnerFlameRenderQueue.enqueue(pose, animationPhase, intensity, palette)) {
             return;
         }
+        final RenderType renderType = AeroRenderTypes.burnerFlame();
+        if (!OptionalShaderPipeline.isReady(renderType.pipeline())) {
+            return;
+        }
 
         // The caller pops its pose afterwards, while submit nodes are replayed later, so
         // copy the matrix first.
         final Matrix4f flameMatrix = new Matrix4f(pose);
-        buffer.submitCustomGeometry(new PoseStack(), AeroRenderTypes.burnerFlame(),
+        buffer.submitCustomGeometry(new PoseStack(), renderType,
                 (vertexPose, consumer) -> renderFlame(
                         flameMatrix,
                         consumer,
